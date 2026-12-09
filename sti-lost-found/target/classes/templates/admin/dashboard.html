@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='Admin Dashboard')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: admin('dashboard')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('Admin Dashboard')}"></th:block>
+
+        <main class="content">
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <!-- Welcome banner -->
+            <section class="welcome-banner">
+                <h1>Welcome back, <span th:text="${#strings.substringBefore(currentUser.fullName, ' ')}">Juan</span>!</h1>
+                <p>Here is what is happening with your Lost and Found reports and claims.</p>
+            </section>
+
+            <div class="dashboard-grid">
+
+                <!-- Main column -->
+                <div class="dashboard-main">
+
+                    <!-- Summary cards -->
+                    <section class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">&#9888;</div>
+                            <div>
+                                <div class="stat-label">Lost reports</div>
+                                <div class="stat-value" th:text="${stats.lostItems()}">0</div>
+                                <a class="stat-link" th:href="@{/admin/items}">View details &rarr;</a>
+                            </div>
+                        </div>
+                        <div class="stat-card is-accent">
+                            <div class="stat-icon">&#10003;</div>
+                            <div>
+                                <div class="stat-label">Found reports</div>
+                                <div class="stat-value" th:text="${stats.foundItems()}">0</div>
+                                <a class="stat-link" th:href="@{/admin/items}">View details &rarr;</a>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">&#9636;</div>
+                            <div>
+                                <div class="stat-label">Active claims</div>
+                                <div class="stat-value" th:text="${stats.pendingClaims()}">0</div>
+                                <a class="stat-link" th:href="@{/admin/claims}">View details &rarr;</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Recent item reports -->
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Recent Item Reports</h2>
+                            <a th:href="@{/admin/items}">View all &rarr;</a>
+                        </div>
+
+                        <div class="table-wrap" th:unless="${#lists.isEmpty(recentItems)}">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Item name</th>
+                                    <th>Type</th>
+                                    <th>Date reported</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${recentItems}">
+                                    <td>
+                                        <span class="thumb" th:text="${#strings.substring(item.name, 0, 1)}">B</span>
+                                    </td>
+                                    <td class="table-title">
+                                        <a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.name}">Black Backpack</a>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${item.status.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                              th:text="${item.status.name() == 'LOST'} ? 'Lost' : 'Found'">Lost</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(item.reportedAt, 'dd MMM yyyy')}">Apr 30, 2025</td>
+                                    <td th:text="${item.location}">Library</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                              th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Available</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="empty-state" th:if="${#lists.isEmpty(recentItems)}">
+                            <strong>No items yet</strong>
+                            Items that students report will appear here.
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Side column -->
+                <aside class="dashboard-side">
+
+                    <!-- Quick actions -->
+                    <section class="card">
+                        <h2>Quick Actions</h2>
+                        <div class="quick-grid">
+                            <a class="quick-tile" th:href="@{/admin/items}">
+                                <span class="tile-icon">&#8981;</span> Browse Items
+                            </a>
+                            <a class="quick-tile is-accent" th:href="@{/admin/items/new}">
+                                <span class="tile-icon">+</span> Report Lost Item
+                            </a>
+                            <a class="quick-tile is-accent" th:href="@{/admin/items/new}">
+                                <span class="tile-icon">&#10003;</span> Report Found Item
+                            </a>
+                            <a class="quick-tile" th:href="@{/admin/claims}">
+                                <span class="tile-icon">&#9636;</span> View My Claims
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- Profile -->
+                    <section class="card">
+                        <h2>Your Profile</h2>
+                        <dl class="detail-list">
+                            <dt>Name</dt>
+                            <dd th:text="${currentUser.fullName}">Chesibelle Borbe</dd>
+                            <dt>Email</dt>
+                            <dd th:text="${currentUser.email}">chesibelle.borbe@student.sti.edu</dd>
+                            <dt>Student number</dt>
+                            <dd th:text="${currentStudentNumber}">2024-00101</dd>
+                            <dt>Access</dt>
+                            <dd th:text="${currentUser.permissionSummary}">Report items.</dd>
+                        </dl>
+                    </section>
+
+                    <!-- Your recent claims -->
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Your Claims</h2>
+                            <a th:href="@{/admin/claims}">View all &rarr;</a>
+                        </div>
+                        <ul class="activity-list" th:unless="${#lists.isEmpty(myClaims)}">
+                            <li th:each="claim, stat : ${myClaims}" th:if="${stat.index < 3}">
+                                <span class="activity-dot">&#9636;</span>
+                                <div>
+                                    <div class="activity-text" th:text="${claim.item.name}">Student ID Card</div>
+                                    <div class="activity-time">
+                                        <span class="badge"
+                                              th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                              th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <div class="empty-state" th:if="${#lists.isEmpty(myClaims)}">
+                            <strong>No claims yet</strong>
+                            Open an item in Browse Items to claim it.
+                        </div>
+                    </section>
+
+                    <!-- Promo card -->
+                    <section class="promo-card">
+                        <h3>Lost something? <span class="highlight">Found something?</span></h3>
+                        <p>Report it now and help the STI community.</p>
+                        <a class="btn btn-accent" th:href="@{/admin/items/new}">Get Started &rarr;</a>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

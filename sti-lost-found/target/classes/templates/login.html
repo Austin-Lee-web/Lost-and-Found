@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='Login')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <style>
+        /* Password field with an eye icon inside the box */
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrap .form-control {
+            padding-right: 44px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .password-toggle:hover {
+            background: #f3f4f6;
+            color: #003d6b;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #003d6b;
+            outline-offset: 1px;
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="login-page">
+
+<div class="login-wrap">
+
+    <!-- Left panel: system name and tagline -->
+    <section class="login-brand">
+        <div class="brand-badge">LF</div>
+        <h1>STI College Lost and Found Management System</h1>
+        <p class="tagline">Learn. Grow. Belong.</p>
+        <p>Report lost items, return found items, and track your claims in one place.</p>
+        <p class="small">Student-built academic project. It is not an official STI College system.</p>
+    </section>
+
+    <!-- Right panel: sign-in form -->
+    <section class="login-card-wrap">
+        <div class="card login-card">
+            <h2>Sign in</h2>
+            <p class="muted">Use your student or administrator account.</p>
+
+            <div class="alert alert-error" role="alert" th:if="${param.error}">
+                The email or password is incorrect. Please try again.
+            </div>
+            <div class="alert alert-success" role="status" th:if="${param.logout}">
+                You have been logged out.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="username">Email</label>
+                    <input type="email" id="username" name="username" class="form-control"
+                           placeholder="name@student.sti.edu" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" name="password" class="form-control"
+                               autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" id="passwordToggle"
+                                aria-label="Show password" title="Show password" aria-pressed="false">
+                            <!-- Eye icon (password hidden) -->
+                            <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <!-- Eye with slash (password visible) -->
+                            <svg id="eyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                 style="display: none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/>
+                                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Log in</button>
+            </form>
+
+            <div class="demo-box">
+                <strong>Demo accounts</strong>
+                <div>Administrator: santos@admin.sti.edu / Admin123!</div>
+                <div>Student: delacruz@student.sti.edu / Student123!</div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // Show or hide the password when the eye icon is clicked
+    (function () {
+        var input = document.getElementById('password');
+        var toggle = document.getElementById('passwordToggle');
+        var eyeOpen = document.getElementById('eyeOpen');
+        var eyeClosed = document.getElementById('eyeClosed');
+
+        toggle.addEventListener('click', function () {
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            eyeOpen.style.display = showing ? '' : 'none';
+            eyeClosed.style.display = showing ? 'none' : '';
+            toggle.setAttribute('aria-pressed', String(!showing));
+            toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            toggle.setAttribute('title', showing ? 'Show password' : 'Hide password');
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='Report Found Item')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: student('report-found')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('Report Found Item')}"></th:block>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1>Report an Item You Found</h1>
+                    <p>Thank you for helping. After you submit, hand the item over to the administrator or the Lost and Found office.</p>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <section class="card form-card">
+                <!-- Double-submit guard: the first click sends the form, any extra click is ignored. -->
+                <form th:action="@{/student/report-found}" th:object="${itemForm}" method="post"
+                      enctype="multipart/form-data"
+                      onsubmit="if (this.dataset.sent) { return false; } this.dataset.sent = '1'; return true;">
+                    <th:block th:replace="~{fragments/item-form :: fields('FOUND')}"></th:block>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit found report</button>
+                        <a class="btn btn-outline" th:href="@{/student/dashboard}">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

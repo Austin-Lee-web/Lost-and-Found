@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='Browse Items')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: student('browse')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('Browse and Search Items')}"></th:block>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1>Browse and Search Items</h1>
+                    <p th:text="${#lists.size(items)} + ' item(s) found'">0 item(s) found</p>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <!-- Filters: the form sends GET parameters, and Java filters the data -->
+            <section class="card">
+                <form th:action="@{/student/browse}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label class="form-label" for="keyword">Search</label>
+                        <input type="text" id="keyword" name="keyword" class="form-control"
+                               placeholder="Name, description, or item ID"
+                               th:value="${criteria.keyword()}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="">All categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.label}"
+                                    th:selected="${criteria.category() == cat}">Electronics</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="status">Lost or found</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">All status</option>
+                            <option th:each="st : ${statuses}" th:value="${st}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(st.name()))}"
+                                    th:selected="${criteria.status() == st}">Lost</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="fromDate">Date from</label>
+                        <input type="date" id="fromDate" name="fromDate" class="form-control"
+                               th:value="${criteria.fromDate()}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="toDate">Date to</label>
+                        <input type="date" id="toDate" name="toDate" class="form-control"
+                               th:value="${criteria.toDate()}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="location">Location</label>
+                        <input type="text" id="location" name="location" class="form-control"
+                               placeholder="e.g. Library" th:value="${criteria.location()}">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Apply</button>
+                        <a class="btn btn-outline" th:href="@{/student/browse}">Clear</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Results as cards -->
+            <section style="margin-top: 1.25rem;" th:unless="${#lists.isEmpty(items)}">
+                <div class="item-grid">
+                    <article class="item-card" th:each="item : ${items}">
+                        <div class="media-placeholder">
+                            <span th:text="${#strings.substring(item.name, 0, 1)}">B</span>
+                        </div>
+                        <div class="item-card-body">
+                            <h3 th:text="${item.name}">Black Umbrella</h3>
+                            <div class="item-meta-row">
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+                                <span class="item-meta" th:text="${item.category.label}">Accessories</span>
+                            </div>
+                            <div class="item-meta">Date: <span th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Apr 27, 2025</span></div>
+                            <div class="item-meta">Location: <span th:text="${item.location}">Hallway</span></div>
+                        </div>
+                        <div class="item-card-footer">
+                            <a class="btn btn-primary btn-sm btn-block" th:href="@{/items/{id}(id=${item.id})}">View Details</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card" style="margin-top: 1.25rem;" th:if="${#lists.isEmpty(items)}">
+                <div class="empty-state">
+                    <strong>No items match your filters</strong>
+                    Try a different keyword, or clear the filters to see every item.
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

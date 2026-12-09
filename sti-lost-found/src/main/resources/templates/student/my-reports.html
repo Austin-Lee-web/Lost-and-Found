@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='My Reports')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: student('my-reports')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('My Reports')}"></th:block>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1>My Reports</h1>
+                    <p>Every lost or found item you have reported.</p>
+                </div>
+                <div class="action-stack">
+                    <a class="btn btn-primary" th:href="@{/student/report-lost}">Report Lost Item</a>
+                    <a class="btn btn-accent" th:href="@{/student/report-found}">Report Found Item</a>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <section class="card">
+                <div class="table-wrap" th:unless="${#lists.isEmpty(reports)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Item name</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${reports}">
+                            <td th:text="${item.itemCode}">ITM-1A2B3C4D</td>
+                            <td class="table-title" th:text="${item.name}">Blue Water Bottle</td>
+                            <td th:text="${item.category.label}">Accessories</td>
+                            <td th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Apr 29, 2025</td>
+                            <td th:text="${item.location}">Classroom</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+                            </td>
+                            <td class="actions-cell">
+                                <a class="btn btn-outline btn-sm" th:href="@{/items/{id}(id=${item.id})}">View Details</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(reports)}">
+                    <strong>You have not reported any items</strong>
+                    Use the buttons above to report a lost or found item.
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='Manage Items')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: admin('items')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('Manage Items')}"></th:block>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1>Manage Items</h1>
+                    <p th:text="${#lists.size(items)} + ' item(s) shown'">0 item(s) shown</p>
+                </div>
+                <div class="action-stack">
+                    <a class="btn btn-primary" th:href="@{/admin/items/new}">+ Add Item</a>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <!-- Search and filters (processed by Java) -->
+            <section class="card">
+                <form th:action="@{/admin/items}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label class="form-label" for="keyword">Search</label>
+                        <input type="text" id="keyword" name="keyword" class="form-control"
+                               placeholder="Name, description, or item ID" th:value="${criteria.keyword()}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="">All categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.label}"
+                                    th:selected="${criteria.category() == cat}">Electronics</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="status">Status</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">All status</option>
+                            <option th:each="st : ${statuses}" th:value="${st}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(st.name()))}"
+                                    th:selected="${criteria.status() == st}">Lost</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Apply</button>
+                        <a class="btn btn-outline" th:href="@{/admin/items}">Clear</a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" style="margin-top: 1.25rem;">
+                <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Reporter</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${items}">
+                            <td th:text="${item.itemCode}">ITM-1A2B3C4D</td>
+                            <td class="table-title" th:text="${item.name}">Black Umbrella</td>
+                            <td th:text="${item.category.label}">Accessories</td>
+                            <td th:text="${item.reporter.fullName}">Mark Villanueva</td>
+                            <td th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Apr 27, 2025</td>
+                            <td th:text="${item.location}">Hallway</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+                            </td>
+                            <td class="actions-cell">
+                                <div class="action-stack">
+                                    <a class="btn btn-outline btn-sm" th:href="@{/items/{id}(id=${item.id})}">View</a>
+                                    <a class="btn btn-outline btn-sm" th:href="@{/admin/items/{id}/edit(id=${item.id})}">Edit</a>
+
+                                    <!-- Status update: the Java service checks that the change is allowed -->
+                                    <form th:action="@{/admin/items/{id}/status(id=${item.id})}" method="post" class="inline-form">
+                                        <select name="status" class="form-control form-control-sm" aria-label="New status">
+                                            <option th:each="st : ${statuses}" th:value="${st}"
+                                                    th:text="${#strings.capitalize(#strings.toLowerCase(st.name()))}"
+                                                    th:selected="${st == item.status}">Lost</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                    </form>
+
+                                    <!-- Confirmation box (HTML + CSS only) -->
+                                    <div class="confirm">
+                                        <input type="checkbox" class="modal-toggle" th:id="|confirm-delete-item-${item.id}|" hidden>
+                                        <label class="btn btn-danger btn-sm" th:for="|confirm-delete-item-${item.id}|">Delete</label>
+                                        <div class="modal-backdrop">
+                                            <label class="modal-dismiss" th:for="|confirm-delete-item-${item.id}|"></label>
+                                            <div class="modal-card" role="dialog" aria-modal="true">
+                                                <h2>Delete item</h2>
+                                                <p>Delete this item? This cannot be undone.</p>
+                                                <div class="modal-actions">
+                                                    <label class="btn btn-outline" th:for="|confirm-delete-item-${item.id}|">Cancel</label>
+                                                    <form th:action="@{/admin/items/{id}/delete(id=${item.id})}" method="post">
+                                                        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                    <strong>No items match these filters</strong>
+                    Clear the filters or add a new item.
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

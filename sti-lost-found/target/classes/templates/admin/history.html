@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(title='History and Records')}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+
+    <th:block th:replace="~{fragments/sidebar :: admin('history')}"></th:block>
+
+    <div class="app-main">
+        <th:block th:replace="~{fragments/topbar :: topbar('History and Records')}"></th:block>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1>History and Records</h1>
+                    <p>Item reports, claim history, and the audit trail of administrative actions.</p>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/notifications :: messages}"></th:block>
+
+            <!-- Search, type, and date filters (processed by Java) -->
+            <section class="card">
+                <form th:action="@{/admin/history}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label class="form-label" for="keyword">Search</label>
+                        <input type="text" id="keyword" name="keyword" class="form-control"
+                               placeholder="Item, claim, user, or description" th:value="${keyword}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="type">Activity type</label>
+                        <select id="type" name="type" class="form-control">
+                            <option value="">All activities</option>
+                            <option th:each="t : ${activityTypes}" th:value="${t}"
+                                    th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(t.name())), '_', ' ')}"
+                                    th:selected="${selectedType == t}">Login</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="from">Date from</label>
+                        <input type="date" id="from" name="from" class="form-control" th:value="${from}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="to">Date to</label>
+                        <input type="date" id="to" name="to" class="form-control" th:value="${to}">
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Apply</button>
+                        <a class="btn btn-outline" th:href="@{/admin/history}">Clear</a>
+                    </div>
+                </form>
+            </section>
+
+            <!--
+                DELETE HISTORY
+                Item reports and claim history have a "Delete History" form each. Tick the records to remove
+                (or use "Select all"), then click "Delete History". A confirmation box appears first; nothing
+                is deleted until "Confirm Delete" is clicked. No JavaScript is used: the box is HTML + CSS,
+                "Select all" is handled by Java, and the deletion itself is done in Java (AdminHistoryController).
+                The audit trail has no delete form. It is a permanent, view-only record.
+            -->
+
+            <!-- Section 1: item reports -->
+            <section class="card" style="margin-top: 1.25rem;" id="items-history">
+                <form th:action="@{/admin/history/delete}" method="post" class="history-form">
+                    <input type="hidden" name="section" value="items">
+                    <input type="hidden" name="keyword" th:value="${keyword}">
+                    <input type="hidden" name="type" th:value="${type}">
+                    <input type="hidden" name="from" th:value="${from}">
+                    <input type="hidden" name="to" th:value="${to}">
+                    <div class="card-header">
+                        <h2>Item Reports and Returned Items</h2>
+                        <div class="history-header-actions">
+                            <span class="muted small" th:text="${#lists.size(items)} + ' record(s)'">0 record(s)</span>
+                            <th:block th:unless="${#lists.isEmpty(items)}">
+                                <!-- "Select all" reloads the page and Java ticks every row (no JavaScript) -->
+                                <a class="btn btn-outline btn-sm" th:if="${selectAll != 'items'}"
+                                   th:href="@{/admin/history(keyword=${keyword},type=${type},from=${from},to=${to},selectAll='items')} + '#items-history'">Select all</a>
+                                <a class="btn btn-outline btn-sm" th:if="${selectAll == 'items'}"
+                                   th:href="@{/admin/history(keyword=${keyword},type=${type},from=${from},to=${to})} + '#items-history'">Clear selection</a>
+                                <label class="btn btn-danger btn-sm delete-open" for="delete-items-confirm">Delete History</label>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th class="select-col">
+                                    Select
+                                </th>
+                                <th>Item ID</th>
+                                <th>Name</th>
+                                <th>Reporter</th>
+                                <th>Date</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${items}">
+                                <td class="select-col">
+                                    <input type="checkbox" name="ids" th:value="${item.id}" class="row-check" th:checked="${selectAll == 'items'}"
+                                           th:attr="aria-label='Select ' + ${item.itemCode}">
+                                </td>
+                                <td th:text="${item.itemCode}">ITM-1A2B3C4D</td>
+                                <td class="table-title" th:text="${item.name}">Brown Wallet</td>
+                                <td th:text="${item.reporter.fullName}">Juan Dela Cruz</td>
+                                <td th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Apr 28, 2025</td>
+                                <td th:text="${item.location}">School Grounds</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                          th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Returned</span>
+                                </td>
+                                <td>
+                                    <details class="details-box">
+                                        <summary>View record</summary>
+                                        <p><strong>Description:</strong> <span th:text="${item.description}">-</span></p>
+                                        <p><strong>Category:</strong> <span th:text="${item.category.label}">-</span></p>
+                                        <p><strong>Contact:</strong> <span th:text="${item.contactInfo}">-</span></p>
+                                    </details>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Confirmation box (HTML + CSS only). "Confirm Delete" is the only button that submits. -->
+                    <th:block th:unless="${#lists.isEmpty(items)}">
+                        <input type="checkbox" class="modal-toggle" id="delete-items-confirm" hidden>
+                        <div class="modal-backdrop">
+                            <label class="modal-dismiss" for="delete-items-confirm"></label>
+                            <div class="modal-card" role="dialog" aria-modal="true">
+                                <h2>Delete History</h2>
+                                <p>Are you sure you want to delete the selected history records?</p>
+                                <p class="modal-summary">You selected <span class="picked-count"></span> item record(s).</p>
+                                <p class="nothing-picked">No item records are ticked. Click Cancel, then tick at least one record.</p>
+                                <p class="modal-warning">Their claims will also be deleted. User accounts are not affected. This cannot be undone.</p>
+                                <div class="modal-actions">
+                                    <label class="btn btn-outline" for="delete-items-confirm">Cancel</label>
+                                    <button type="submit" name="confirmed" value="yes"
+                                            class="btn btn-danger confirm-delete">Confirm Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </form>
+                <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                    <strong>No item records match these filters</strong>
+                </div>
+            </section>
+
+            <!-- Section 2: claim history (approved and rejected included) -->
+            <section class="card" style="margin-top: 1.25rem;" id="claims-history">
+                <form th:action="@{/admin/history/delete}" method="post" class="history-form">
+                    <input type="hidden" name="section" value="claims">
+                    <input type="hidden" name="keyword" th:value="${keyword}">
+                    <input type="hidden" name="type" th:value="${type}">
+                    <input type="hidden" name="from" th:value="${from}">
+                    <input type="hidden" name="to" th:value="${to}">
+                    <div class="card-header">
+                        <h2>Claim History</h2>
+                        <div class="history-header-actions">
+                            <span class="muted small" th:text="${#lists.size(claims)} + ' record(s)'">0 record(s)</span>
+                            <th:block th:unless="${#lists.isEmpty(claims)}">
+                                <!-- "Select all" reloads the page and Java ticks every row (no JavaScript) -->
+                                <a class="btn btn-outline btn-sm" th:if="${selectAll != 'claims'}"
+                                   th:href="@{/admin/history(keyword=${keyword},type=${type},from=${from},to=${to},selectAll='claims')} + '#claims-history'">Select all</a>
+                                <a class="btn btn-outline btn-sm" th:if="${selectAll == 'claims'}"
+                                   th:href="@{/admin/history(keyword=${keyword},type=${type},from=${from},to=${to})} + '#claims-history'">Clear selection</a>
+                                <label class="btn btn-danger btn-sm delete-open" for="delete-claims-confirm">Delete History</label>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(claims)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th class="select-col">
+                                    Select
+                                </th>
+                                <th>Claim ID</th>
+                                <th>Item</th>
+                                <th>Claimant</th>
+                                <th>Submitted</th>
+                                <th>Decided</th>
+                                <th>Status</th>
+                                <th>Admin note</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="claim : ${claims}">
+                                <td class="select-col">
+                                    <input type="checkbox" name="ids" th:value="${claim.id}" class="row-check" th:checked="${selectAll == 'claims'}"
+                                           th:attr="aria-label='Select ' + ${claim.claimCode}">
+                                </td>
+                                <td th:text="${claim.claimCode}">CLM-9F8E7D6C</td>
+                                <td th:text="${claim.item.name}">Student ID Card</td>
+                                <td th:text="${claim.claimant.fullName}">Mark Villanueva</td>
+                                <td th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy, HH:mm')}">Apr 26, 2025</td>
+                                <td th:text="${claim.decidedAt != null ? #temporals.format(claim.decidedAt, 'dd MMM yyyy, HH:mm') : '-'}">-</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                          th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Approved</span>
+                                </td>
+                                <td th:text="${claim.adminDecisionNote != null ? claim.adminDecisionNote : '-'}">-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Confirmation box (HTML + CSS only). "Confirm Delete" is the only button that submits. -->
+                    <th:block th:unless="${#lists.isEmpty(claims)}">
+                        <input type="checkbox" class="modal-toggle" id="delete-claims-confirm" hidden>
+                        <div class="modal-backdrop">
+                            <label class="modal-dismiss" for="delete-claims-confirm"></label>
+                            <div class="modal-card" role="dialog" aria-modal="true">
+                                <h2>Delete History</h2>
+                                <p>Are you sure you want to delete the selected history records?</p>
+                                <p class="modal-summary">You selected <span class="picked-count"></span> claim record(s).</p>
+                                <p class="nothing-picked">No claim records are ticked. Click Cancel, then tick at least one record.</p>
+                                <p class="modal-warning">Approved claims cannot be deleted until they are completed or rejected. This cannot be undone.</p>
+                                <div class="modal-actions">
+                                    <label class="btn btn-outline" for="delete-claims-confirm">Cancel</label>
+                                    <button type="submit" name="confirmed" value="yes"
+                                            class="btn btn-danger confirm-delete">Confirm Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </form>
+                <div class="empty-state" th:if="${#lists.isEmpty(claims)}">
+                    <strong>No claim records match these filters</strong>
+                </div>
+            </section>
+
+            <!-- Section 3: audit trail of administrative activity (view only, cannot be deleted) -->
+            <section class="card" style="margin-top: 1.25rem;" id="activities-history">
+                <div class="card-header">
+                    <h2>Audit Trail</h2>
+                    <div class="history-header-actions">
+                        <span class="muted small" th:text="${#lists.size(activities)} + ' entr(ies)'">0 entries</span>
+                    </div>
+                </div>
+                <p class="muted small">This is a permanent record of administrative actions and cannot be deleted.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(activities)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Date and time</th>
+                            <th>Activity</th>
+                            <th>Description</th>
+                            <th>Performed by</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${activities}">
+                            <td th:text="${#temporals.format(entry.occurredAt, 'dd MMM yyyy, HH:mm')}">Apr 29, 2025 10:24</td>
+                            <td>
+                                <span class="badge badge-available"
+                                      th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(entry.type.name())), '_', ' ')}">Login</span>
+                            </td>
+                            <td th:text="${entry.description}">Approved claim</td>
+                            <td th:text="${entry.actor != null ? entry.actor.fullName : 'System'}">Maria Santos</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(activities)}">
+                    <strong>No activity matches these filters</strong>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+</body>
+</html>

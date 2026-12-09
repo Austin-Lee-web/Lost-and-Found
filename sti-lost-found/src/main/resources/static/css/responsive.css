@@ -1,0 +1,51 @@
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .split-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        z-index: 50;
+        transition: left 0.2s ease;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* The menu button is a <label> for the hidden #menu-toggle checkbox (no JavaScript). */
+    .app-shell:has(#menu-toggle:checked) .sidebar {
+        left: 0;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .content {
+        padding: 1rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Mobile tables: keep them readable ---------- */
+
+@media (max-width: 700px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner h1 {
+        font-size: 1.5rem;
+    }
+}

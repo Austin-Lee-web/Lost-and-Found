@@ -1,0 +1,447 @@
+/* ==========================================================================
+   style.css
+   Colours, typography, buttons, badges, cards, alerts and empty states.
+   Palette from the project spec: STI Blue, Dark Blue, White, Yellow, Light Gray, Text.
+   ========================================================================== */
+
+:root {
+    --sti-blue: #004A98;
+    --sti-dark-blue: #003366;
+    --sti-white: #FFFFFF;
+    --sti-yellow: #FFC72C;
+    --sti-light-gray: #F4F6F9;
+    --sti-text: #263238;
+    --sti-muted: #5F6B73;
+    --sti-border: #DCE3EA;
+
+    --sti-success: #1E7B43;
+    --sti-success-bg: #E6F4EC;
+    --sti-danger: #B3261E;
+    --sti-danger-bg: #FBE9E7;
+    --sti-info-bg: #E8F0FB;
+    --sti-warning: #7A5A00;
+    --sti-warning-bg: #FFF4D6;
+
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-card: 0 1px 2px rgba(0, 51, 102, 0.06), 0 4px 14px rgba(0, 51, 102, 0.06);
+    --font-main: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    background: var(--sti-light-gray);
+    color: var(--sti-text);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+a {
+    color: var(--sti-blue);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+h1, h2, h3 {
+    margin: 0 0 0.5rem;
+    color: var(--sti-dark-blue);
+    line-height: 1.25;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+
+p {
+    margin: 0 0 0.75rem;
+}
+
+.muted {
+    color: var(--sti-muted);
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover {
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--sti-blue);
+    color: var(--sti-white);
+}
+
+.btn-primary:hover {
+    background: var(--sti-dark-blue);
+}
+
+.btn-accent {
+    background: var(--sti-yellow);
+    color: var(--sti-dark-blue);
+}
+
+.btn-accent:hover {
+    background: #F2B71B;
+}
+
+.btn-outline {
+    background: var(--sti-white);
+    color: var(--sti-blue);
+    border-color: var(--sti-blue);
+}
+
+.btn-outline:hover {
+    background: var(--sti-info-bg);
+}
+
+.btn-danger {
+    background: var(--sti-danger);
+    color: var(--sti-white);
+}
+
+.btn-danger:hover {
+    background: #8E1D17;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--sti-blue);
+}
+
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- Badges (status and role labels) ---------- */
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-lost,
+.badge-rejected,
+.badge-inactive-danger {
+    background: var(--sti-danger-bg);
+    color: var(--sti-danger);
+}
+
+.badge-found,
+.badge-approved,
+.badge-active {
+    background: var(--sti-success-bg);
+    color: var(--sti-success);
+}
+
+.badge-available,
+.badge-admin {
+    background: var(--sti-info-bg);
+    color: var(--sti-dark-blue);
+}
+
+.badge-claimed,
+.badge-pending,
+.badge-student {
+    background: var(--sti-warning-bg);
+    color: var(--sti-warning);
+}
+
+.badge-returned,
+.badge-completed {
+    background: #E3F6F2;
+    color: #0E6B57;
+}
+
+.badge-closed,
+.badge-inactive {
+    background: #ECEFF1;
+    color: #455A64;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+    background: var(--sti-white);
+    border: 1px solid var(--sti-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.card-header h2 {
+    margin: 0;
+}
+
+/* ---------- Alerts (success and error messages) ---------- */
+
+.alert {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    font-size: 0.92rem;
+}
+
+.alert-success {
+    background: var(--sti-success-bg);
+    color: var(--sti-success);
+    border-color: #B9E0C9;
+}
+
+.alert-error {
+    background: var(--sti-danger-bg);
+    color: var(--sti-danger);
+    border-color: #F1B9B3;
+}
+
+.alert-info {
+    background: var(--sti-info-bg);
+    color: var(--sti-dark-blue);
+    border-color: #C5D8F0;
+}
+
+
+/* ---------- Empty states ---------- */
+
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--sti-muted);
+}
+
+.empty-state strong {
+    display: block;
+    color: var(--sti-dark-blue);
+    font-size: 1.05rem;
+    margin-bottom: 0.35rem;
+}
+
+/* ---------- Small helpers ---------- */
+
+.info-box {
+    background: #F5F9FD;
+    border: 1px dashed var(--sti-blue);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    margin-top: 1.25rem;
+}
+
+.details-box summary {
+    cursor: pointer;
+    color: var(--sti-blue);
+    font-weight: 600;
+}
+
+.details-box p {
+    margin: 0.5rem 0 0;
+    font-size: 0.88rem;
+}
+
+/* ---------- Confirmation box (pure HTML + CSS, no JavaScript) ----------
+   Markup pattern used on several pages:
+
+   <div class="confirm">
+       <input type="checkbox" class="modal-toggle" id="confirm-x" hidden>
+       <label class="btn btn-danger" for="confirm-x">Delete</label>         <- opens the box
+       <div class="modal-backdrop">
+           <label class="modal-dismiss" for="confirm-x"></label>          <- click outside = cancel
+           <div class="modal-card" role="dialog"> ...
+               <label class="btn btn-outline" for="confirm-x">Cancel</label>
+               <button type="submit" class="btn btn-danger">Confirm</button>
+           </div>
+       </div>
+   </div>
+
+   Clicking a <label for="..."> ticks or unticks the hidden checkbox; CSS shows the box only while
+   it is ticked. Nothing is submitted until the real submit button inside the box is clicked.
+*/
+
+.confirm {
+    display: inline-block;
+}
+
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 51, 102, 0.45);
+}
+
+.modal-toggle:checked ~ .modal-backdrop {
+    display: flex;
+}
+
+/* Invisible layer behind the box: clicking it unticks the checkbox (cancel). */
+.modal-dismiss {
+    position: absolute;
+    inset: 0;
+    cursor: default;
+}
+
+.modal-card {
+    position: relative;   /* sits above .modal-dismiss */
+    width: 100%;
+    max-width: 440px;
+    background: var(--sti-white);
+    border-radius: var(--radius-lg);
+    border-top: 6px solid var(--sti-danger);
+    box-shadow: 0 12px 40px rgba(0, 51, 102, 0.25);
+    padding: 1.5rem;
+    text-align: left;
+    white-space: normal;
+    color: var(--sti-text);
+}
+
+.modal-card h2 {
+    margin: 0 0 0.5rem;
+    color: var(--sti-dark-blue);
+    font-size: 1.25rem;
+}
+
+.modal-card p {
+    margin: 0 0 0.5rem;
+}
+
+.modal-summary {
+    font-weight: 600;
+}
+
+.modal-warning {
+    color: var(--sti-danger);
+    font-size: 0.9rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.modal-actions form {
+    margin: 0;
+}
+
+/* A <label> styled as a button */
+label.btn {
+    cursor: pointer;
+    user-select: none;
+}
+
+/* ---------- Delete History (History and Records page) ---------- */
+
+.history-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* The Delete History button looks disabled until at least one row is ticked (CSS :has). */
+.history-form:not(:has(.row-check:checked)) .delete-open {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* CSS counters count the ticked rows, so the box can say "You selected 3 record(s)". */
+.history-form {
+    counter-reset: picked;
+}
+
+.history-form .row-check:checked {
+    counter-increment: picked;
+}
+
+.picked-count::before {
+    content: counter(picked);
+}
+
+/* Safety: if nothing is ticked, hide Confirm Delete and show a hint instead. */
+.history-form .nothing-picked {
+    display: none;
+}
+
+.history-form:not(:has(.row-check:checked)) .nothing-picked {
+    display: block;
+}
+
+.history-form:not(:has(.row-check:checked)) .modal-summary,
+.history-form:not(:has(.row-check:checked)) .confirm-delete {
+    display: none;
+}
