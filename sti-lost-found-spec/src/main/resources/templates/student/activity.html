@@ -26,8 +26,8 @@
                         <tr th:each="item : ${reports}">
                             <td th:text="${item.ticketNumber}">LF-00000000</td>
                             <td th:text="${item.name}">Item</td>
-                            <td><span class="tag" th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
-                                      th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span></td>
+                            <td><span class="tag" th:classappend="${item.reportType.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+                                      th:text="${item.reportType.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span></td>
                             <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
                                       th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span></td>
                             <td th:text="${#temporals.format(item.reportedAt, 'dd MMM yyyy')}">Date</td>

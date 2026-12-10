@@ -8,6 +8,7 @@ import com.sti.lostfound.model.ItemStatus;
 import com.sti.lostfound.model.User;
 import com.sti.lostfound.repository.ItemRepository;
 import com.sti.lostfound.service.ActivityLogService;
+import com.sti.lostfound.service.ItemDeletionService;
 import com.sti.lostfound.service.ItemService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,14 +37,17 @@ public class ItemServiceImpl implements ItemService {
     private final DataStructureManager data;       // the in-memory ArrayList / HashMap
     private final ActivityLogService activityLog;  // writes the History lines
     private final PasswordEncoder passwordEncoder; // hashes the secret marks
+    private final ItemDeletionService deletion;    // deletes items and their claims
 
     /** Constructor injection: Spring gives this class the three objects it needs. */
     public ItemServiceImpl(ItemRepository itemRepository, DataStructureManager data,
-                           ActivityLogService activityLog, PasswordEncoder passwordEncoder) {
+                           ActivityLogService activityLog, PasswordEncoder passwordEncoder,
+                           ItemDeletionService deletion) {
         this.itemRepository = itemRepository;
         this.data = data;
         this.activityLog = activityLog;
         this.passwordEncoder = passwordEncoder;
+        this.deletion = deletion;
     }
 
     /**
@@ -156,5 +160,42 @@ public class ItemServiceImpl implements ItemService {
     private Item getOrThrow(Long itemId) {
         return itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("That item could not be found."));
+    }
+
+    /**
+     * Connects a FOUND report to the LOST report it matches. Only an open LOST report and a FOUND
+     * report that is not linked yet can be connected.
+     */
+    @Override
+    @Transactional
+    public Item linkFoundReport(Long foundId, Long lostId, User actor) {
+        Item found = getOrThrow(foundId);
+        Item lost = getOrThrow(lostId);
+        if (!lost.isLostReport() || lost.getStatus() != ItemStatus.LOST) {
+            throw new IllegalStateException("That lost report is no longer open.");
+        }
+        if (found.getStatus() != ItemStatus.FOUND || found.getId().equals(lost.getId())) {
+            throw new IllegalStateException("Only a FOUND report can be linked to a lost report.");
+        }
+        found.setMatchedLost(lost);
+        Item saved = itemRepository.save(found);
+        data.updateItem(saved);
+        activityLog.log(ActivityType.FOUND_REPORT_LINKED,
+                saved.getTicketNumber() + " linked to lost report " + lost.getTicketNumber(), actor);
+        return saved;
+    }
+
+    /** Returns the FOUND reports matched with one LOST report, read from the database. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Item> foundReportsOf(Item lost) {
+        return itemRepository.findByMatchedLost(lost);
+    }
+
+    /** Admin deletes an item, with the rules in ItemDeletionService. */
+    @Override
+    @Transactional
+    public void deleteItem(Long itemId, User actor) {
+        deletion.delete(getOrThrow(itemId), actor, "deleted by admin");
     }
 }

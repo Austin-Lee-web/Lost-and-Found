@@ -52,6 +52,9 @@ public class ItemForm {
     @Size(max = 100, message = "The secret mark must be 100 characters or fewer.")
     private String secretMark;
 
+    // Set only when a finder clicks "I Found This Item": the LOST report this matches.
+    private Long lostItemId;
+
     private MultipartFile photo;
 
     /** Returns LOST or FOUND. */
@@ -98,4 +101,8 @@ public class ItemForm {
     public MultipartFile getPhoto() { return photo; }
     /** Sets the uploaded photo. */
     public void setPhoto(MultipartFile photo) { this.photo = photo; }
+    /** Returns the id of the LOST report this found report matches, or null. */
+    public Long getLostItemId() { return lostItemId; }
+    /** Sets the id of the LOST report this found report matches. */
+    public void setLostItemId(Long lostItemId) { this.lostItemId = lostItemId; }
 }

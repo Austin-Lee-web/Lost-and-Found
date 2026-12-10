@@ -84,6 +84,15 @@ public class Item {
     @Column(length = 100)
     private String secretMarkHash;
 
+    // What kind of report this is: LOST or FOUND. Kept apart from status, so the tags stay correct.
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private ReportType reportType;
+
+    // For a FOUND report made from a LOST item: the LOST report it matches. Null otherwise.
+    @ManyToOne
+    private Item matchedLost;
+
     // The exact date and time the report was saved.
     @Column(nullable = false)
     private LocalDateTime reportedAt;
@@ -106,6 +115,7 @@ public class Item {
             throw new IllegalArgumentException("A new report must be LOST or FOUND.");
         }
         this.status = status;
+        this.reportType = status == ItemStatus.LOST ? ReportType.LOST : ReportType.FOUND;
         setDescription(description);
         setLocation(location);
         setOccurredDate(occurredDate);
@@ -339,5 +349,28 @@ public class Item {
     /** Returns true if this item has a secret mark. Used by the claim form. */
     public boolean hasSecretMark() {
         return secretMarkHash != null;
+    }
+
+    /** Returns LOST or FOUND. Rows saved before this field existed fall back to their status. */
+    public ReportType getReportType() {
+        if (reportType != null) {
+            return reportType;
+        }
+        return (status == ItemStatus.LOST || status == ItemStatus.CLOSED) ? ReportType.LOST : ReportType.FOUND;
+    }
+
+    /** Returns true if this is a LOST report. */
+    public boolean isLostReport() {
+        return getReportType() == ReportType.LOST;
+    }
+
+    /** Returns the LOST report this FOUND report matches, or null if it is not linked. */
+    public Item getMatchedLost() {
+        return matchedLost;
+    }
+
+    /** Connects this FOUND report to the LOST report it matches. */
+    public void setMatchedLost(Item matchedLost) {
+        this.matchedLost = matchedLost;
     }
 }

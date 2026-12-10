@@ -4,8 +4,8 @@
     <div class="ticket-top">
         <span class="ticket-no" th:text="${item.ticketNumber}">LF-00000000</span>
         <span class="tag"
-              th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
-              th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
+              th:classappend="${item.reportType.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+              th:text="${item.reportType.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
     </div>
     <h3 th:text="${item.name}">Item name</h3>
     <p class="ticket-meta">

@@ -6,6 +6,7 @@ import com.sti.lostfound.model.Claim;
 import com.sti.lostfound.model.ClaimStatus;
 import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.ItemStatus;
+import com.sti.lostfound.model.ReportType;
 import com.sti.lostfound.model.Role;
 import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -150,6 +152,22 @@ public class ItemController {
         if (!model.containsAttribute("claimForm")) {
             model.addAttribute("claimForm", new ClaimForm());
         }
+        // Lost report: list the FOUND reports matched with it, and the claims on them.
+        // Only admins and the reporter see the finders' names and the claims.
+        boolean isLost = item.getReportType() == ReportType.LOST;
+        boolean showFinderTable = isAdmin || isReporter;
+        List<Item> foundReports = isLost ? itemService.foundReportsOf(item) : List.of();
+        List<Claim> claimsOnFinds = new ArrayList<>();
+        if (isLost && showFinderTable) {
+            for (Item found : foundReports) {
+                claimsOnFinds.addAll(claimService.claimsOnItem(found));
+            }
+        }
+        model.addAttribute("isLostReport", isLost);
+        model.addAttribute("showFinderTable", showFinderTable);
+        model.addAttribute("foundReports", foundReports);
+        model.addAttribute("claimsOnFinds", claimsOnFinds);
+        model.addAttribute("matchedLost", item.getMatchedLost());
         model.addAttribute("pageTitle", "Item Details");
     }
 

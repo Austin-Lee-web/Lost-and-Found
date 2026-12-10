@@ -89,6 +89,7 @@ public class StudentController {
             form.setCategory(lost.getCategory());
             form.setIdentifyingFeatures(lost.getIdentifyingFeatures());
             form.setContactInfo(lost.getContactInfo());
+            form.setLostItemId(lost.getId());   // the found report is linked to this LOST report
             model.addAttribute("fromItem", lost);
         } else {
             form.setType(type == null ? ItemStatus.LOST : type);
@@ -118,6 +119,9 @@ public class StudentController {
                     form.getDescription(), form.getLocation(), form.getOccurredDate(),
                     form.getContactInfo(), form.getIdentifyingFeatures(), form.getCustodyLocation(),
                     photo, form.getSecretMark(), principal.getUser());
+            if (form.getLostItemId() != null) {
+                itemService.linkFoundReport(saved.getId(), form.getLostItemId(), principal.getUser());
+            }
             redirect.addFlashAttribute("successMessage",
                     "Report saved. Your ticket number is " + saved.getTicketNumber() + ".");
             return "redirect:/student/activity";
@@ -139,7 +143,7 @@ public class StudentController {
         List<Item> items = (category == null && status == null)
                 ? itemService.search(keyword)
                 : itemService.search(keyword, category, status);
-        model.addAttribute("items", items);
+        model.addAttribute("items", items.stream().filter(i -> i.getMatchedLost() == null).toList());   // linked found reports appear inside their lost report
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("status", status);

@@ -13,6 +13,7 @@ import com.sti.lostfound.repository.ClaimRepository;
 import com.sti.lostfound.repository.ItemRepository;
 import com.sti.lostfound.service.ActivityLogService;
 import com.sti.lostfound.service.ClaimService;
+import com.sti.lostfound.service.ItemDeletionService;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -53,16 +54,18 @@ public class ClaimServiceImpl implements ClaimService {
     private final ActivityLogService activityLog;
     private final PasswordEncoder passwordEncoder;          // checks the secret marks
     private final SecureRandom random = new SecureRandom(); // makes the pickup codes
+    private final ItemDeletionService deletion;             // auto-deletes closed lost reports
 
     /** Constructor injection: Spring provides every dependency. */
     public ClaimServiceImpl(ClaimRepository claimRepository, ItemRepository itemRepository,
                             DataStructureManager data, ActivityLogService activityLog,
-                            PasswordEncoder passwordEncoder) {
+                            PasswordEncoder passwordEncoder, ItemDeletionService deletion) {
         this.claimRepository = claimRepository;
         this.itemRepository = itemRepository;
         this.data = data;
         this.activityLog = activityLog;
         this.passwordEncoder = passwordEncoder;
+        this.deletion = deletion;
     }
 
     /**
@@ -162,6 +165,10 @@ public class ClaimServiceImpl implements ClaimService {
         data.updateItem(item);
         activityLog.log(ActivityType.CLAIM_COMPLETED,
                 "Completed claim #" + claim.getId() + "; " + item.getTicketNumber() + " returned", admin);
+        // Auto-delete: the lost report was claimed and handed over, so its records are removed.
+        if (item.getMatchedLost() != null) {
+            deletion.delete(item.getMatchedLost(), admin, "item was claimed and handed over");
+        }
         return claim;
     }
 
@@ -242,5 +249,12 @@ public class ClaimServiceImpl implements ClaimService {
         if (user == null || user.getRole() != Role.ADMIN) {
             throw new IllegalStateException("Only administrators can review claims.");
         }
+    }
+
+    /** Returns every claim made on one item, read from the database. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Claim> claimsOnItem(Item item) {
+        return claimRepository.findByItem(item);
     }
 }

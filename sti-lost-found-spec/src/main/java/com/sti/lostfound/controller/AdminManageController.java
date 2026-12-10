@@ -73,6 +73,15 @@ public class AdminManageController {
         return "redirect:/admin/manage?tab=items";
     }
 
+    /** Deletes an item. A LOST report also deletes its linked FOUND reports and their claims. */
+    @PostMapping("/items/{id}/delete")
+    public String deleteItem(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails principal,
+                             RedirectAttributes redirect) {
+        itemService.deleteItem(id, principal.getUser());
+        redirect.addFlashAttribute("successMessage", "Item deleted.");
+        return "redirect:/admin/manage?tab=items";
+    }
+
     /** Approves a claim. The item becomes CLAIMED and the other pending claims are rejected. */
     @PostMapping("/claims/{id}/approve")
     public String approve(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails principal,

@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * WHAT THIS FILE DOES:
@@ -38,5 +39,14 @@ public class RecentActionStack {
     /** Returns the newest actions, newest first, up to the given limit. Nothing is removed. */
     public List<AdminAction> recent(int limit) {
         return stack.stream().limit(limit).toList();
+    }
+
+    /**
+     * Removes every action whose text mentions one of the given tokens, so Undo cannot bring back
+     * an item or claim that was deleted. Matching is exact: "claim #4" does not match "claim #45".
+     */
+    public void removeMentioning(List<String> tokens) {
+        stack.removeIf(action -> tokens.stream().anyMatch(token ->
+                Pattern.compile(Pattern.quote(token) + "(?!\\d)").matcher(action.description()).find()));
     }
 }

@@ -103,4 +103,15 @@ public class DataStructureManager {
     public List<AdminAction> recentActions(int limit) {
         return actionStack.recent(limit);
     }
+
+    /** Removes an item from the list and the HashMap after it is deleted. */
+    public void removeItem(Item item) {
+        itemRecords.remove(item.getId());
+        itemIndex.remove(item.getId());
+    }
+
+    /** Removes admin actions that mention a deleted item or claim, so Undo cannot restore them. */
+    public void forgetActions(List<String> tokens) {
+        actionStack.removeMentioning(tokens);
+    }
 }

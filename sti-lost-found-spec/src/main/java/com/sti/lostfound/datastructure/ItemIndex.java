@@ -33,4 +33,9 @@ public class ItemIndex {
     public Optional<Item> find(Long id) {
         return Optional.ofNullable(byId.get(id));
     }
+
+    /** Removes the item with this id from the HashMap (used after a delete). */
+    public void remove(Long id) {
+        byId.remove(id);
+    }
 }

@@ -18,6 +18,9 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     /** True if this user has reported at least one item. Used before deleting a user. */
     boolean existsByReporter(User reporter);
 
+    /** The FOUND reports that were matched with one LOST report. */
+    List<Item> findByMatchedLost(Item lost);
+
     /** One student's reports, newest first, for the My Activity page. */
     List<Item> findByReporterOrderByReportedAtDesc(User reporter);
 }

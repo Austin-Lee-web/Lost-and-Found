@@ -1,6 +1,7 @@
 package com.sti.lostfound.service;
 
 import com.sti.lostfound.model.Claim;
+import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
 
@@ -51,4 +52,7 @@ public interface ClaimService {
 
     /** Returns every claim, for the admin Manage page. */
     List<Claim> findAll();
+
+    /** Returns every claim made on one item (used on the LOST report page). */
+    List<Claim> claimsOnItem(Item item);
 }

@@ -59,4 +59,16 @@ public interface ItemService {
      * Only the reporter can do this, and only while the item is still LOST.
      */
     Item cancelLostReport(Long itemId, User actor);
+
+    /**
+     * Connects a FOUND report to the LOST report it matches ("I Found This Item").
+     * The FOUND report then appears inside the LOST report, not as a separate card.
+     */
+    Item linkFoundReport(Long foundId, Long lostId, User actor);
+
+    /** Returns the FOUND reports matched with one LOST report. */
+    List<Item> foundReportsOf(Item lost);
+
+    /** Admin deletes an item. A LOST report also deletes its linked FOUND reports and their claims. */
+    void deleteItem(Long itemId, User actor);
 }

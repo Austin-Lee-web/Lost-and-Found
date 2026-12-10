@@ -18,8 +18,8 @@
                 <section class="ticket ticket-big">
                     <div class="ticket-top">
                         <span class="ticket-no" th:text="${item.ticketNumber}">LF-00000000</span>
-                        <span class="tag" th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
-                              th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
+                        <span class="tag" th:classappend="${item.reportType.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+                              th:text="${item.reportType.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
                     </div>
                     <h1 th:text="${item.name}">Item name</h1>
                     <span class="stamp" th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
@@ -47,6 +47,12 @@
                     </dl>
                     <p class="small muted" th:unless="${showContact}">
                         Contact details are shown to the reporter, to admins, and to a student whose claim was approved.
+                    </p>
+
+                    <!-- This FOUND report is matched with a LOST report -->
+                    <p class="notice" th:if="${matchedLost != null}">
+                        This is a found report matched with the lost report
+                        <a th:href="@{/items/{id}(id=${matchedLost.id})}" th:text="${matchedLost.ticketNumber}">LF</a>.
                     </p>
 
                     <!-- Finder: the LOST item was found by someone else -->
@@ -100,6 +106,49 @@
                     <p class="notice" th:unless="${canClaim}" th:text="${blockedReason}">Not available.</p>
                 </section>
             </div>
+            <!-- Lost report: who reported finding it, and the claims on those finds (admins and the reporter only) -->
+            <section class="card" th:if="${isLostReport and showFinderTable}">
+                <h2>Found reports</h2>
+                <p class="empty" th:if="${#lists.isEmpty(foundReports)}">No one has reported finding this item yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(foundReports)}">
+                    <table class="table">
+                        <thead><tr><th>Ticket</th><th>Found by</th><th>Where it is now</th><th>Reported</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="f : ${foundReports}">
+                            <td th:text="${f.ticketNumber}">LF-00000000</td>
+                            <td th:text="${f.reporter.fullName}">Finder</td>
+                            <td th:text="${f.custodyLocation}">Office</td>
+                            <td th:text="${#temporals.format(f.reportedAt, 'dd MMM yyyy')}">Date</td>
+                            <td th:text="${#strings.capitalize(#strings.toLowerCase(f.status.name()))}">Found</td>
+                            <td><a th:href="@{/items/{id}(id=${f.id})}">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card" th:if="${isLostReport and showFinderTable and !#lists.isEmpty(claimsOnFinds)}">
+                <h2>Claims on this item</h2>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Claimant</th><th>Found ticket</th><th>Status</th><th>Submitted</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${claimsOnFinds}">
+                            <td th:text="${c.claimant.fullName}">Student</td>
+                            <td th:text="${c.item.ticketNumber}">LF-00000000</td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(c.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(c.status.name()))}">Pending</span></td>
+                            <td th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <p class="small muted" th:if="${isLostReport and !showFinderTable and !#lists.isEmpty(foundReports)}">
+                Found reports so far: <span th:text="${#lists.size(foundReports)}">1</span>.
+                Details are shown to the reporter and admins.
+            </p>
         </main>
     </div>
 </div>

@@ -45,6 +45,11 @@ public class ItemRecordList {
         items.add(updated);
     }
 
+    /** Removes the item with this id from the list (used after a delete). */
+    public void remove(Long id) {
+        items.removeIf(item -> item.getId().equals(id));
+    }
+
     /** Returns a copy of all items, so callers cannot change the real list. */
     public List<Item> all() {
         return List.copyOf(items);

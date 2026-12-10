@@ -32,6 +32,9 @@
                     <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</span>
                 </fieldset>
 
+                <!-- Set only when the finder came from a LOST item: links this found report to it -->
+                <input type="hidden" th:if="${fromItem != null}" th:field="*{lostItemId}">
+
                 <!-- Item name -->
                 <label for="name">Item name *</label>
                 <input id="name" type="text" th:field="*{name}" maxlength="100" placeholder="e.g. Black Backpack">
