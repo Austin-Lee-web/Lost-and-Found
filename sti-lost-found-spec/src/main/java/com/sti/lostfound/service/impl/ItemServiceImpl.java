@@ -135,7 +135,9 @@ public class ItemServiceImpl implements ItemService {
 
     /**
      * The owner cancels their own LOST report. Only the reporter can do this, and only while
-     * the item is still LOST. The status becomes CLOSED.
+     * the item is still LOST. Real-life rule: once the owner found the item themselves, the
+     * report is no longer needed, so it is deleted (with any linked found reports) and
+     * disappears from Browse Items right away.
      */
     @Override
     @Transactional
@@ -145,12 +147,11 @@ public class ItemServiceImpl implements ItemService {
         if (!item.isReportedBy(actor)) {
             throw new IllegalStateException("Only the student who reported this item can cancel the report.");
         }
-        item.changeStatus(ItemStatus.CLOSED);       // LOST -> CLOSED, checked by ItemStatus
-        Item saved = itemRepository.save(item);
-        data.updateItem(saved);
+        item.changeStatus(ItemStatus.CLOSED);       // LOST -> CLOSED; also checks that the item is still LOST
         activityLog.log(ActivityType.ITEM_CANCELLED,
-                "Owner cancelled lost report " + saved.getTicketNumber(), actor);
-        return saved;
+                "Owner cancelled lost report " + item.getTicketNumber(), actor);
+        deletion.delete(item, actor, "owner cancelled the lost report");   // removes it everywhere
+        return item;
     }
 
     /**

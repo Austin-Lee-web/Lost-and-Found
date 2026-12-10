@@ -143,7 +143,12 @@ public class StudentController {
         List<Item> items = (category == null && status == null)
                 ? itemService.search(keyword)
                 : itemService.search(keyword, category, status);
-        model.addAttribute("items", items.stream().filter(i -> i.getMatchedLost() == null).toList());   // linked found reports appear inside their lost report
+        // Linked found reports appear inside their lost report, and CLOSED items are never listed:
+        // a closed item is finished and should not be offered to other students.
+        model.addAttribute("items", items.stream()
+                .filter(i -> i.getMatchedLost() == null)
+                .filter(i -> i.getStatus() != ItemStatus.CLOSED)
+                .toList());
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("status", status);
