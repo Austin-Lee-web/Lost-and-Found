@@ -27,7 +27,8 @@ public interface ItemService {
      */
     Item report(ItemStatus status, String name, ItemCategory category, String description,
                 String location, LocalDate occurredDate, String contactInfo,
-                String identifyingFeatures, String custodyLocation, String imagePath, User reporter);
+                String identifyingFeatures, String custodyLocation, String imagePath, String secretMark,
+                User reporter);
 
     /** Finds an item by id using the HashMap (fast lookup). Returns it, or empty if not found. */
     Optional<Item> findById(Long id);

@@ -9,6 +9,7 @@ import com.sti.lostfound.model.User;
 import com.sti.lostfound.repository.ItemRepository;
 import com.sti.lostfound.service.ActivityLogService;
 import com.sti.lostfound.service.ItemService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +35,15 @@ public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;   // talks to the database
     private final DataStructureManager data;       // the in-memory ArrayList / HashMap
     private final ActivityLogService activityLog;  // writes the History lines
+    private final PasswordEncoder passwordEncoder; // hashes the secret marks
 
     /** Constructor injection: Spring gives this class the three objects it needs. */
     public ItemServiceImpl(ItemRepository itemRepository, DataStructureManager data,
-                           ActivityLogService activityLog) {
+                           ActivityLogService activityLog, PasswordEncoder passwordEncoder) {
         this.itemRepository = itemRepository;
         this.data = data;
         this.activityLog = activityLog;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -55,12 +58,21 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public Item report(ItemStatus status, String name, ItemCategory category, String description,
                        String location, LocalDate occurredDate, String contactInfo,
-                       String identifyingFeatures, String custodyLocation, String imagePath, User reporter) {
+                       String identifyingFeatures, String custodyLocation, String imagePath, String secretMark,
+                       User reporter) {
         Item item = new Item(name, category, status, description, location,
                 occurredDate, contactInfo, reporter);
         item.setIdentifyingFeatures(identifyingFeatures);
         item.setCustodyLocation(custodyLocation);   // required when the status is FOUND
         item.setImagePath(imagePath);
+        // Secret mark: required for FOUND items. Only the hash is stored, never the typed text.
+        boolean noMark = secretMark == null || secretMark.isBlank();
+        if (status == ItemStatus.FOUND && noMark) {
+            throw new IllegalArgumentException("Please set a secret mark for the found item.");
+        }
+        if (!noMark) {
+            item.setSecretMarkHash(passwordEncoder.encode(secretMark.trim()));
+        }
         Item saved = itemRepository.save(item);     // the database gives the item its id here
         data.addItem(saved);                        // keep the in-memory structures in sync
         activityLog.log(ActivityType.ITEM_REPORTED,

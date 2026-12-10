@@ -44,7 +44,7 @@
                 <p class="empty" th:if="${#lists.isEmpty(claims)}">You have not claimed any items yet.</p>
                 <div class="table-wrap" th:unless="${#lists.isEmpty(claims)}">
                     <table class="table">
-                        <thead><tr><th>Item</th><th>Ticket</th><th>Status</th><th>Submitted</th><th>Admin note</th></tr></thead>
+                        <thead><tr><th>Item</th><th>Ticket</th><th>Status</th><th>Submitted</th><th>Admin note</th><th>Pickup code</th><th>Proof photo</th></tr></thead>
                         <tbody>
                         <tr th:each="claim : ${claims}">
                             <td><a th:href="@{/items/{id}(id=${claim.item.id})}" th:text="${claim.item.name}">Item</a></td>
@@ -53,6 +53,16 @@
                                       th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span></td>
                             <td th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy')}">Date</td>
                             <td th:text="${claim.decisionNote != null ? claim.decisionNote : '-'}">-</td>
+                            <td>
+                                <span th:if="${claim.status.name() == 'APPROVED' and claim.hasPickupCode()}"
+                                      class="code" th:text="${claim.pickupCode}">000000</span>
+                                <span class="small muted" th:if="${claim.status.name() == 'APPROVED' and claim.hasPickupCode()}">Show this at pickup.</span>
+                                <span class="muted" th:unless="${claim.status.name() == 'APPROVED' and claim.hasPickupCode()}">-</span>
+                            </td>
+                            <td>
+                                <a th:if="${claim.proofPhoto != null}" th:href="@{/claims/{id}/proof(id=${claim.id})}">View</a>
+                                <span class="muted" th:unless="${claim.proofPhoto != null}">-</span>
+                            </td>
                         </tr>
                         </tbody>
                     </table>

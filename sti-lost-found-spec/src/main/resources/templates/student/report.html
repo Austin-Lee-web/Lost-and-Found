@@ -67,6 +67,13 @@
                        placeholder="e.g. scratch on the lid, name written inside">
                 <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
 
+                <!-- Secret mark: required for FOUND items. Only the real owner should know it. -->
+                <label for="secretMark">Secret mark (required for found items)</label>
+                <input id="secretMark" type="text" th:field="*{secretMark}" maxlength="100"
+                       placeholder="A hidden detail only the owner would know, e.g. a sticker inside">
+                <p class="small muted">Never shown on the website. A claimant must answer it correctly before the claim is sent.</p>
+                <span class="field-error" th:if="${#fields.hasErrors('secretMark')}" th:errors="*{secretMark}">Error</span>
+
                 <!-- Found items only: where the item is now -->
                 <label for="custodyLocation">Where is the item now? (required for found items)</label>
                 <input id="custodyLocation" type="text" th:field="*{custodyLocation}" maxlength="150"

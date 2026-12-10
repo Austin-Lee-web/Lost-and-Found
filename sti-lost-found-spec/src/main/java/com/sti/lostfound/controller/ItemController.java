@@ -11,6 +11,7 @@ import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
 import com.sti.lostfound.security.CustomUserDetails;
 import com.sti.lostfound.service.ClaimService;
+import com.sti.lostfound.service.FileStorageService;
 import com.sti.lostfound.service.ItemService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -45,11 +46,13 @@ public class ItemController {
 
     private final ItemService itemService;
     private final ClaimService claimService;
+    private final FileStorageService fileStorage;
 
     /** Constructor injection: Spring provides the services. */
-    public ItemController(ItemService itemService, ClaimService claimService) {
+    public ItemController(ItemService itemService, ClaimService claimService, FileStorageService fileStorage) {
         this.itemService = itemService;
         this.claimService = claimService;
+        this.fileStorage = fileStorage;
     }
 
     /** Shows one item. The HashMap lookup happens in ItemService.findById(). */
@@ -82,7 +85,9 @@ public class ItemController {
             if (!(principal.getUser() instanceof Student student)) {   // OOP: only Student objects can claim
                 throw new IllegalStateException("Only students can submit a claim.");
             }
-            claimService.submitClaim(id, student, form.getOwnershipExplanation(), form.getProofDetails());
+            String proofPhoto = fileStorage.storePrivate(form.getProofPhoto());   // private, null if none sent
+            claimService.submitClaim(id, student, form.getOwnershipExplanation(), form.getProofDetails(),
+                    form.getSecretMarkAnswer(), proofPhoto);
             redirect.addFlashAttribute("successMessage", "Your claim was submitted. An admin will review it.");
             return "redirect:/student/activity";
         } catch (IllegalArgumentException | IllegalStateException ex) {
@@ -140,6 +145,7 @@ public class ItemController {
         model.addAttribute("canCancel", isReporter && item.getStatus() == ItemStatus.LOST);
         model.addAttribute("canClaim", blockedReason == null);
         model.addAttribute("blockedReason", blockedReason);
+        model.addAttribute("needsSecretMark", item.hasSecretMark());   // the form asks for the mark only then
         model.addAttribute("canFindIt", !isAdmin && !isReporter && item.getStatus() == ItemStatus.LOST);
         if (!model.containsAttribute("claimForm")) {
             model.addAttribute("claimForm", new ClaimForm());

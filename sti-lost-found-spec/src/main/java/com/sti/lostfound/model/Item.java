@@ -80,6 +80,10 @@ public class Item {
     @ManyToOne(optional = false)
     private User reporter;
 
+    // The owner's secret mark, HASHED with PasswordEncoder. Never stored or shown in plain text.
+    @Column(length = 100)
+    private String secretMarkHash;
+
     // The exact date and time the report was saved.
     @Column(nullable = false)
     private LocalDateTime reportedAt;
@@ -320,5 +324,20 @@ public class Item {
             throw new IllegalArgumentException("Where the item is now must be 150 characters or fewer.");
         }
         this.custodyLocation = blank ? null : custodyLocation.trim();
+    }
+
+    /** Returns the hashed secret mark, or null. Never show this value on a web page. */
+    public String getSecretMarkHash() {
+        return secretMarkHash;
+    }
+
+    /** Stores the already-hashed secret mark. The service does the hashing, not this class. */
+    public void setSecretMarkHash(String secretMarkHash) {
+        this.secretMarkHash = secretMarkHash;
+    }
+
+    /** Returns true if this item has a secret mark. Used by the claim form. */
+    public boolean hasSecretMark() {
+        return secretMarkHash != null;
     }
 }

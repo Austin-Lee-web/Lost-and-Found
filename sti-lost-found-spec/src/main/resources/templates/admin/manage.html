@@ -67,7 +67,10 @@
                             <td th:text="${claim.item.name}">Item</td>
                             <td th:text="${claim.claimant.fullName}">Student</td>
                             <td th:text="${claim.ownershipExplanation}">Explanation</td>
-                            <td th:text="${claim.proofDetails}">Proof</td>
+                            <td>
+                                <span th:text="${claim.proofDetails}">Proof</span>
+                                <div class="small"><a th:if="${claim.proofPhoto != null}" th:href="@{/claims/{id}/proof(id=${claim.id})}">View photo</a></div>
+                            </td>
                             <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
                                       th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span>
                                 <div class="small muted" th:if="${claim.decisionNote != null}" th:text="${claim.decisionNote}">Note</div>
@@ -86,6 +89,7 @@
                                 <!-- Approved: mark as handed over -->
                                 <form th:if="${claim.status.name() == 'APPROVED'}"
                                       th:action="@{/admin/claims/{id}/complete(id=${claim.id})}" method="post" class="inline">
+                                    <input type="text" name="pickupCode" required maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
                                     <button type="submit" class="btn btn-small btn-primary">Mark as handed over</button>
                                 </form>
                             </td>

@@ -61,6 +61,14 @@ public class Claim {
     @Column(length = 300)
     private String decisionNote;
 
+    // The file name of the claimant's proof photo. Private: only the claimant and admins can open it.
+    @Column(length = 255)
+    private String proofPhoto;
+
+    // The 6-digit pickup code, created when the claim is approved. Shown only to the claimant.
+    @Column(length = 6)
+    private String pickupCode;
+
     /** No-argument constructor required by JPA. */
     protected Claim() {
     }
@@ -169,8 +177,17 @@ public class Claim {
         this.decisionNote = reason.trim();  // then save the reason
     }
 
-    /** Marks the claim COMPLETED after the item is handed over. Only an APPROVED claim can complete. */
-    public void complete() {
+    /**
+     * Marks the claim COMPLETED after the item is handed over. Only an APPROVED claim can complete.
+     * The admin must type the pickup code that the student received on approval.
+     */
+    public void complete(String enteredCode) {
+        if (pickupCode == null) {
+            throw new IllegalStateException("This claim has no pickup code yet. Approve it first.");
+        }
+        if (enteredCode == null || !pickupCode.equals(enteredCode.trim())) {
+            throw new IllegalArgumentException("The pickup code does not match. The item was not marked as handed over.");
+        }
         moveTo(ClaimStatus.COMPLETED);
     }
 
@@ -193,5 +210,38 @@ public class Claim {
     public void restoreStatus(ClaimStatus previous) {
         this.status = previous;
         this.decisionNote = null;
+    }
+
+    /** Returns the proof photo file name, or null if none was uploaded. */
+    public String getProofPhoto() {
+        return proofPhoto;
+    }
+
+    /** Saves the proof photo file name. Called once, when the claim is submitted. */
+    public void attachProofPhoto(String fileName) {
+        this.proofPhoto = fileName;
+    }
+
+    /** Returns true if a pickup code has been created for this claim. */
+    public boolean hasPickupCode() {
+        return pickupCode != null;
+    }
+
+    /** Returns the pickup code. Only the claimant and admins may see it. */
+    public String getPickupCode() {
+        return pickupCode;
+    }
+
+    /** Creates the pickup code when the claim is approved. The code must be exactly 6 digits. */
+    public void assignPickupCode(String code) {
+        if (code == null || !code.matches("\\d{6}")) {
+            throw new IllegalArgumentException("A pickup code must be 6 digits.");
+        }
+        this.pickupCode = code;
+    }
+
+    /** Removes the pickup code. ONLY the Undo of an approval uses this. */
+    public void clearPickupCode() {
+        this.pickupCode = null;
     }
 }

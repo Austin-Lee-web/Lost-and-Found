@@ -117,7 +117,7 @@ public class StudentController {
             Item saved = itemService.report(form.getType(), form.getName(), form.getCategory(),
                     form.getDescription(), form.getLocation(), form.getOccurredDate(),
                     form.getContactInfo(), form.getIdentifyingFeatures(), form.getCustodyLocation(),
-                    photo, principal.getUser());
+                    photo, form.getSecretMark(), principal.getUser());
             redirect.addFlashAttribute("successMessage",
                     "Report saved. Your ticket number is " + saved.getTicketNumber() + ".");
             return "redirect:/student/activity";

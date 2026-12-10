@@ -71,7 +71,7 @@
                     <div class="claim-box" th:if="${canClaim}">
                         <h2>Claim this item</h2>
                         <p class="muted">Tell the admin why this item is yours. Claims are reviewed first come, first served.</p>
-                        <form th:action="@{/items/{id}/claim(id=${item.id})}" th:object="${claimForm}" method="post" class="form">
+                        <form th:action="@{/items/{id}/claim(id=${item.id})}" th:object="${claimForm}" method="post" class="form" enctype="multipart/form-data">
                             <label for="ownershipExplanation">Why does this item belong to you? *</label>
                             <textarea id="ownershipExplanation" th:field="*{ownershipExplanation}" rows="3" maxlength="500"></textarea>
                             <span class="field-error" th:if="${#fields.hasErrors('ownershipExplanation')}" th:errors="*{ownershipExplanation}">Error</span>
@@ -80,6 +80,17 @@
                             <input id="proofDetails" type="text" th:field="*{proofDetails}" maxlength="300"
                                    placeholder="e.g. school ID, receipt, photo">
                             <span class="field-error" th:if="${#fields.hasErrors('proofDetails')}" th:errors="*{proofDetails}">Error</span>
+
+                            <th:block th:if="${needsSecretMark}">
+                                <label for="secretMarkAnswer">Secret mark *</label>
+                                <input id="secretMarkAnswer" type="text" th:field="*{secretMarkAnswer}" maxlength="100"
+                                       placeholder="The hidden detail only the real owner knows">
+                                <span class="field-error" th:if="${#fields.hasErrors('secretMarkAnswer')}" th:errors="*{secretMarkAnswer}">Error</span>
+                            </th:block>
+
+                            <label for="proofPhoto">Photo of you with the item (optional, PNG or JPEG, max 5 MB)</label>
+                            <input id="proofPhoto" type="file" name="proofPhoto" accept="image/png,image/jpeg">
+                            <p class="small muted">Only you and the admins can see this photo.</p>
 
                             <button type="submit" class="btn btn-primary">Claim this item</button>
                         </form>

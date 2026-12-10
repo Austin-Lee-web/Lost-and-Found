@@ -49,6 +49,9 @@ public class ItemForm {
     @Size(max = 150, message = "Where the item is now must be 150 characters or fewer.")
     private String custodyLocation;
 
+    @Size(max = 100, message = "The secret mark must be 100 characters or fewer.")
+    private String secretMark;
+
     private MultipartFile photo;
 
     /** Returns LOST or FOUND. */
@@ -87,6 +90,10 @@ public class ItemForm {
     public String getCustodyLocation() { return custodyLocation; }
     /** Sets where a found item is kept now. */
     public void setCustodyLocation(String custodyLocation) { this.custodyLocation = custodyLocation; }
+    /** Returns the secret mark typed by the finder (not stored in plain text). */
+    public String getSecretMark() { return secretMark; }
+    /** Sets the secret mark typed by the finder. */
+    public void setSecretMark(String secretMark) { this.secretMark = secretMark; }
     /** Returns the uploaded photo, or null. */
     public MultipartFile getPhoto() { return photo; }
     /** Sets the uploaded photo. */

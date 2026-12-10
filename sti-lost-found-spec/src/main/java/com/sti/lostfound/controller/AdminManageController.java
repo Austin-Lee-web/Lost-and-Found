@@ -93,10 +93,15 @@ public class AdminManageController {
 
     /** Marks an approved claim as completed after the item is handed over. */
     @PostMapping("/claims/{id}/complete")
-    public String complete(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails principal,
+    public String complete(@PathVariable Long id, @RequestParam String pickupCode,
+                           @AuthenticationPrincipal CustomUserDetails principal,
                            RedirectAttributes redirect) {
-        claimService.completeClaim(id, principal.getUser());
-        redirect.addFlashAttribute("successMessage", "Claim completed. The item is marked as returned.");
+        try {
+            claimService.completeClaim(id, pickupCode, principal.getUser());
+            redirect.addFlashAttribute("successMessage", "Claim completed. The item is marked as returned.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirect.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/manage?tab=claims";
     }
 

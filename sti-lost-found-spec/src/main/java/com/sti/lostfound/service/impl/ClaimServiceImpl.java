@@ -14,9 +14,11 @@ import com.sti.lostfound.repository.ItemRepository;
 import com.sti.lostfound.service.ActivityLogService;
 import com.sti.lostfound.service.ClaimService;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,14 +51,18 @@ public class ClaimServiceImpl implements ClaimService {
     private final ItemRepository itemRepository;
     private final DataStructureManager data;
     private final ActivityLogService activityLog;
+    private final PasswordEncoder passwordEncoder;          // checks the secret marks
+    private final SecureRandom random = new SecureRandom(); // makes the pickup codes
 
     /** Constructor injection: Spring provides every dependency. */
     public ClaimServiceImpl(ClaimRepository claimRepository, ItemRepository itemRepository,
-                            DataStructureManager data, ActivityLogService activityLog) {
+                            DataStructureManager data, ActivityLogService activityLog,
+                            PasswordEncoder passwordEncoder) {
         this.claimRepository = claimRepository;
         this.itemRepository = itemRepository;
         this.data = data;
         this.activityLog = activityLog;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -65,13 +71,20 @@ public class ClaimServiceImpl implements ClaimService {
      */
     @Override
     @Transactional
-    public Claim submitClaim(Long itemId, Student claimant, String ownershipExplanation, String proofDetails) {
+    public Claim submitClaim(Long itemId, Student claimant, String ownershipExplanation, String proofDetails,
+                             String secretMarkAnswer, String proofPhoto) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("That item could not be found."));
         if (claimRepository.existsByItemAndClaimantAndStatusIn(item, claimant, BLOCKING_STATUSES)) {
             throw new IllegalStateException("You have already claimed this item.");
         }
+        // Secret mark: the claimant must know the hidden detail the finder recorded.
+        if (item.hasSecretMark()
+                && (secretMarkAnswer == null || !passwordEncoder.matches(secretMarkAnswer.trim(), item.getSecretMarkHash()))) {
+            throw new IllegalArgumentException("The secret mark does not match. Only the real owner knows it.");
+        }
         Claim claim = new Claim(item, claimant, ownershipExplanation, proofDetails);
+        claim.attachProofPhoto(proofPhoto);      // private proof photo, may be null
         Claim saved = claimRepository.save(claim);
         data.enqueueClaim(saved);                 // DSA: Queue - added to the back of the line
         activityLog.log(ActivityType.CLAIM_SUBMITTED,
@@ -93,6 +106,7 @@ public class ClaimServiceImpl implements ClaimService {
         Item item = claim.getItem();
         ItemStatus previousItemStatus = item.getStatus();
 
+        claim.assignPickupCode(newPickupCode());   // the student sees this 6-digit code
         claim.approve();                          // PENDING -> APPROVED, checked by ClaimStatus
         item.changeStatus(ItemStatus.CLAIMED);    // FOUND -> CLAIMED, checked by ItemStatus
 
@@ -137,10 +151,10 @@ public class ClaimServiceImpl implements ClaimService {
     /** Marks an approved claim COMPLETED and the item RETURNED after the handover. */
     @Override
     @Transactional
-    public Claim completeClaim(Long claimId, User admin) {
+    public Claim completeClaim(Long claimId, String pickupCode, User admin) {
         requireAdmin(admin);
         Claim claim = getClaimOrThrow(claimId);
-        claim.complete();                         // APPROVED -> COMPLETED
+        claim.complete(pickupCode);               // APPROVED -> COMPLETED, and the pickup code must match
         Item item = claim.getItem();
         item.changeStatus(ItemStatus.RETURNED);   // CLAIMED -> RETURNED
         claimRepository.save(claim);
@@ -178,6 +192,7 @@ public class ClaimServiceImpl implements ClaimService {
      */
     private void undoApproval(Claim claim, Item item, ItemStatus previousItemStatus, List<Claim> rivals) {
         claim.restoreStatus(ClaimStatus.PENDING);
+        claim.clearPickupCode();                  // the code only belongs to an approved claim
         claimRepository.save(claim);
         data.enqueueClaim(claim);
         for (Claim rival : rivals) {
@@ -195,6 +210,25 @@ public class ClaimServiceImpl implements ClaimService {
         claim.restoreStatus(ClaimStatus.PENDING);
         claimRepository.save(claim);
         data.enqueueClaim(claim);
+    }
+
+    /** Creates a random 6-digit pickup code. SecureRandom makes it hard to guess. */
+    private String newPickupCode() {
+        return String.format("%06d", random.nextInt(1_000_000));
+    }
+
+    /** Returns the claim only if the viewer is its claimant or an admin. */
+    @Override
+    @Transactional(readOnly = true)
+    public Claim viewableClaim(Long claimId, User viewer) {
+        Claim claim = getClaimOrThrow(claimId);
+        boolean isClaimant = viewer != null && claim.getClaimant().getId() != null
+                && claim.getClaimant().getId().equals(viewer.getId());
+        boolean isAdmin = viewer != null && viewer.getRole() == Role.ADMIN;
+        if (!isClaimant && !isAdmin) {
+            throw new IllegalStateException("You cannot open this file.");
+        }
+        return claim;
     }
 
     /** Loads a claim by id, or throws a clear message if it does not exist. */
