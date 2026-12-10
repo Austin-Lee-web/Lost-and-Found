@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Login page. Shows the demo accounts so the panel can test each role. -->
+<!-- Login page. No demo accounts are shown. -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Login')}"></head>
 <body class="login-page">
@@ -23,14 +23,6 @@
     </form>
 
     <!-- Demo accounts for testing -->
-    <section class="demo-box">
-        <h2>Demo accounts</h2>
-        <table class="table">
-            <tr><th>Role</th><th>Email</th><th>Password</th></tr>
-            <tr><td>Administrator</td><td>admin@sti.edu</td><td>Admin123!</td></tr>
-            <tr><td>Student</td><td>student@sti.edu</td><td>Student123!</td></tr>
-        </table>
-    </section>
 </main>
 </body>
 </html>
