@@ -10,31 +10,36 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * OOP: Abstraction - the rules for reporting, finding, and changing items.
- * Controllers call this interface. They never touch the repository directly.
+ * WHAT THIS FILE DOES:
+ * The CONTRACT (list of rules) for everything about items: reporting, finding,
+ * searching, and changing status. It only lists the methods. ItemServiceImpl does the work.
+ *
+ * DITO PUMAPASOK: OOP - Abstraction (controllers call this interface and never touch
+ * the repository), and Method Overloading (the two search() methods).
+ * DSA - findById() uses the HashMap, and search() uses the ArrayList.
  */
 public interface ItemService {
 
     /**
      * Saves a new LOST or FOUND report. Every input is checked by the Item class.
      * custodyLocation is required for FOUND items (where the item is kept now).
-     * Result: the saved item, with its ticket number.
+     * Returns the saved item with its ticket number.
      */
     Item report(ItemStatus status, String name, ItemCategory category, String description,
                 String location, LocalDate occurredDate, String contactInfo,
                 String identifyingFeatures, String custodyLocation, String imagePath, User reporter);
 
-    /** Finds an item by id using the HashMap. Result: the item, or empty if not found. */
+    /** Finds an item by id using the HashMap (fast lookup). Returns it, or empty if not found. */
     Optional<Item> findById(Long id);
 
     /**
-     * OOP: Method overloading - search with a keyword only.
-     * Input: a keyword (blank matches everything). Result: matching items.
+     * OOP: METHOD OVERLOADING - search with a keyword only.
+     * A blank keyword matches everything.
      */
     List<Item> search(String keyword);
 
     /**
-     * OOP: Method overloading - search with a keyword, a category, and a status.
+     * OOP: METHOD OVERLOADING - the same search name, but with extra filters.
      * Any filter can be null to skip it.
      */
     List<Item> search(String keyword, ItemCategory category, ItemStatus status);
@@ -44,7 +49,7 @@ public interface ItemService {
 
     /**
      * Moves an item to a new status (used by the admin). The move must be allowed by ItemStatus.
-     * CLAIMED and RETURNED cannot be set here. Result: the updated item.
+     * CLAIMED and RETURNED cannot be set here, because only the claim process sets them.
      */
     Item changeStatus(Long itemId, ItemStatus next, User actor);
 

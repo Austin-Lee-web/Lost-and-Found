@@ -16,30 +16,37 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * One reported item, either LOST (the owner reported it missing) or FOUND (someone turned it in).
- * It is shown on the pages as a "claim ticket" card with its ticket number.
- * Encapsulation: every field is private, and setters check the input before saving it.
- * Status changes go through changeStatus(), which uses the ItemStatus rules.
+ * WHAT THIS FILE DOES:
+ * The MODEL (blueprint) for one reported item, either LOST or FOUND.
+ * Each row in the "items" table becomes one Item object.
+ * The pages show it as a "claim ticket" card with a ticket number.
+ *
+ * DITO PUMAPASOK: OOP - Encapsulation (private fields, validated setters),
+ * Abstraction (status rules are asked from ItemStatus), and the Entity/JPA
+ * relationship (many Items belong to one User).
  */
-@Entity
-@Table(name = "items")
+@Entity                       // JPA: this class is saved in the database
+@Table(name = "items")        // the table name in the database
 public class Item {
 
+    // Primary key. The database gives each item a number automatically.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // The ticket number is the code shown on the card, for example LF-3FA92C1B.
+    // The code shown on the card, for example LF-3FA92C1B. unique = no two items share it.
     @Column(nullable = false, unique = true, length = 20)
     private String ticketNumber;
 
     @Column(nullable = false, length = 100)
     private String name;
 
+    // Saved as text, for example "BAG", so the database is easy to read.
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ItemCategory category;
 
+    // Current status: LOST, FOUND, CLAIMED, RETURNED, or CLOSED.
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ItemStatus status;
@@ -50,15 +57,18 @@ public class Item {
     @Column(nullable = false, length = 150)
     private String location;
 
+    // The date the item was lost or found (not the date it was typed in).
     @Column(nullable = false)
     private LocalDate occurredDate;
 
     @Column(nullable = false, length = 150)
     private String contactInfo;
 
+    // Optional extra details, for example "scratch on the lid".
     @Column(length = 500)
     private String identifyingFeatures;
 
+    // File name of the uploaded photo. Null if there is no photo.
     @Column(length = 255)
     private String imagePath;
 
@@ -66,27 +76,28 @@ public class Item {
     @Column(length = 150)
     private String custodyLocation;
 
-    // The user who reported the item. Many items can belong to one user.
+    // The user who reported the item. One User can have many Items (a relationship).
     @ManyToOne(optional = false)
     private User reporter;
 
+    // The exact date and time the report was saved.
     @Column(nullable = false)
     private LocalDateTime reportedAt;
 
-    /** No-argument constructor required by JPA. */
+    /** No-argument constructor required by JPA. JPA uses it to load rows from the database. */
     protected Item() {
     }
 
     /**
-     * Creates a new report. Inputs:
-     * name, category, status (must be LOST or FOUND), description, location,
-     * the date it was lost or found, the contact info, and the reporter.
+     * Creates a NEW report. Used when a student submits the Report form.
      * The ticket number and the report time are created here automatically.
      */
     public Item(String name, ItemCategory category, ItemStatus status, String description,
                 String location, LocalDate occurredDate, String contactInfo, User reporter) {
+        // Each setter checks its own input and throws an error if the input is wrong.
         setName(name);
         setCategory(category);
+        // A new report can only start as LOST or FOUND. Anything else is rejected.
         if (status != ItemStatus.LOST && status != ItemStatus.FOUND) {
             throw new IllegalArgumentException("A new report must be LOST or FOUND.");
         }
@@ -95,10 +106,12 @@ public class Item {
         setLocation(location);
         setOccurredDate(occurredDate);
         setContactInfo(contactInfo);
+        // Every report must have a reporter.
         if (reporter == null) {
             throw new IllegalArgumentException("A report must have a reporter.");
         }
         this.reporter = reporter;
+        // Random ticket number: "LF-" + the first 8 characters of a random UUID, in capitals.
         this.ticketNumber = "LF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         this.reportedAt = LocalDateTime.now();
     }
@@ -126,6 +139,7 @@ public class Item {
         if (name.trim().length() > 100) {
             throw new IllegalArgumentException("Item name must be 100 characters or fewer.");
         }
+        // trim() removes extra spaces at the start and end before saving.
         this.name = name.trim();
     }
 
@@ -149,9 +163,11 @@ public class Item {
 
     /**
      * Moves the item to a new status, but only if ItemStatus allows it.
-     * Input: the new status. Throws InvalidStatusTransitionException if the move is not allowed.
+     * Throws InvalidStatusTransitionException if the move is not allowed.
+     * This is the main "rule guard" for status changes.
      */
     public void changeStatus(ItemStatus next) {
+        // Ask the current status whether it may move to the next status (see ItemStatus).
         if (!status.canTransitionTo(next)) {
             throw new InvalidStatusTransitionException(
                     "A " + status + " item cannot be changed to " + next + ".");
@@ -196,13 +212,12 @@ public class Item {
         return occurredDate;
     }
 
-    /**
-     * Sets the date the item was lost or found. The date cannot be in the future.
-     */
+    /** Sets the date the item was lost or found. The date cannot be in the future. */
     public void setOccurredDate(LocalDate occurredDate) {
         if (occurredDate == null) {
             throw new IllegalArgumentException("Date is required.");
         }
+        // isAfter(today) means the date is in the future, which is not allowed.
         if (occurredDate.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("The date cannot be in the future.");
         }
@@ -235,6 +250,7 @@ public class Item {
         if (identifyingFeatures != null && identifyingFeatures.trim().length() > 500) {
             throw new IllegalArgumentException("Identifying features must be 500 characters or fewer.");
         }
+        // ?: means: if the text is empty, save null; otherwise save the trimmed text.
         this.identifyingFeatures = (identifyingFeatures == null || identifyingFeatures.isBlank())
                 ? null
                 : identifyingFeatures.trim();
@@ -263,6 +279,7 @@ public class Item {
     /**
      * Returns true if this item can be claimed. Only FOUND items can be claimed.
      * A LOST item is the owner's own report, so nobody claims it.
+     * Used by the Claim constructor and by the Item Details page.
      */
     public boolean isClaimable() {
         return status == ItemStatus.FOUND;
@@ -270,7 +287,7 @@ public class Item {
 
     /**
      * Returns true if the given user is the one who reported this item.
-     * Input: any user. Result: true only when the ids match.
+     * Used to stop people from claiming their own item.
      */
     public boolean isReportedBy(User user) {
         return user != null && reporter.getId() != null && reporter.getId().equals(user.getId());
@@ -290,11 +307,12 @@ public class Item {
     }
 
     /**
-     * Sets where the found item is kept now, so the owner knows where to get it.
-     * Required for FOUND items. Input must be at most 150 characters.
+     * Sets where the found item is kept now. Required for FOUND items.
+     * The status must already be set before this is called.
      */
     public void setCustodyLocation(String custodyLocation) {
         boolean blank = custodyLocation == null || custodyLocation.isBlank();
+        // A FOUND item must say where it is kept. A LOST item may leave it empty.
         if (status == ItemStatus.FOUND && blank) {
             throw new IllegalArgumentException("Please say where the item is now.");
         }

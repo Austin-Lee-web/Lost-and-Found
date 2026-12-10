@@ -17,17 +17,25 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * OOP: Abstraction in use - implements the ItemService contract.
- * Saves reports, keeps the ArrayList and HashMap in sync, and writes audit lines.
+ * WHAT THIS FILE DOES:
+ * The WORKING version of ItemService. It saves reports to the database, keeps the
+ * in-memory data structures (ArrayList and HashMap) in sync, and writes audit lines
+ * to the History page.
+ *
+ * DITO PUMAPASOK: OOP - Abstraction in use (this class "implements" ItemService), and
+ * Method Overloading (the two search() methods). DSA - the HashMap lookup in findById(),
+ * the ArrayList search, and the History log.
+ *
+ * @Service tells Spring to create one object of this class and share it.
  */
 @Service
 public class ItemServiceImpl implements ItemService {
 
-    private final ItemRepository itemRepository;
-    private final DataStructureManager data;
-    private final ActivityLogService activityLog;
+    private final ItemRepository itemRepository;   // talks to the database
+    private final DataStructureManager data;       // the in-memory ArrayList / HashMap
+    private final ActivityLogService activityLog;  // writes the History lines
 
-    /** Constructor injection: Spring provides the repository, the shared data structures, and the log. */
+    /** Constructor injection: Spring gives this class the three objects it needs. */
     public ItemServiceImpl(ItemRepository itemRepository, DataStructureManager data,
                            ActivityLogService activityLog) {
         this.itemRepository = itemRepository;
@@ -36,8 +44,12 @@ public class ItemServiceImpl implements ItemService {
     }
 
     /**
-     * Saves a new report. The Item constructor checks the required fields and the date.
-     * After saving, the item is added to the ArrayList and HashMap.
+     * Saves a new report. Steps:
+     * 1) The Item constructor checks the required fields.
+     * 2) Optional fields and the photo name are set.
+     * 3) The item is saved to the database and added to the in-memory structures.
+     * 4) A History line is written.
+     * @Transactional: if any step fails, the whole save is undone.
      */
     @Override
     @Transactional
@@ -56,13 +68,13 @@ public class ItemServiceImpl implements ItemService {
         return saved;
     }
 
-    /** Finds an item through the HashMap, which is instant (no loop). */
+    /** Finds an item through the HashMap, which is instant (no loop through the list). */
     @Override
     public Optional<Item> findById(Long id) {
         return data.findItem(id);
     }
 
-    /** OOP: Method overloading - keyword only. */
+    /** OOP: Method overloading - keyword only. Searches the in-memory ArrayList. */
     @Override
     public List<Item> search(String keyword) {
         return data.searchItems(keyword);
@@ -74,7 +86,10 @@ public class ItemServiceImpl implements ItemService {
         return data.searchItems(keyword, category, status);
     }
 
-    /** Returns one student's reports from the database, newest first. */
+    /**
+     * Returns one student's reports from the database, newest first.
+     * readOnly = true means this method only reads, so the database can work faster.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<Item> reportsOf(User reporter) {
@@ -93,10 +108,10 @@ public class ItemServiceImpl implements ItemService {
                     "CLAIMED and RETURNED are set automatically by the claim process.");
         }
         Item item = getOrThrow(itemId);
-        ItemStatus before = item.getStatus();
+        ItemStatus before = item.getStatus();       // remember the old status for the log
         item.changeStatus(next);                    // ItemStatus checks that the move is allowed
-        Item saved = itemRepository.save(item);
-        data.updateItem(saved);
+        Item saved = itemRepository.save(item);     // write the change to the database
+        data.updateItem(saved);                     // update the in-memory copy too
         activityLog.log(ActivityType.ITEM_STATUS_CHANGED,
                 saved.getTicketNumber() + " changed from " + before + " to " + next, actor);
         return saved;
@@ -110,6 +125,7 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public Item cancelLostReport(Long itemId, User actor) {
         Item item = getOrThrow(itemId);
+        // Security check: only the student who reported the item may cancel it.
         if (!item.isReportedBy(actor)) {
             throw new IllegalStateException("Only the student who reported this item can cancel the report.");
         }
@@ -121,7 +137,10 @@ public class ItemServiceImpl implements ItemService {
         return saved;
     }
 
-    /** Loads an item from the database by id, or throws a clear message if it is missing. */
+    /**
+     * Helper: loads an item from the database by id, or throws an error with a clear message.
+     * Private, so only this class uses it.
+     */
     private Item getOrThrow(Long itemId) {
         return itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("That item could not be found."));

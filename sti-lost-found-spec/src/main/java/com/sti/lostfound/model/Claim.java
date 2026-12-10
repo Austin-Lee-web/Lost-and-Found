@@ -13,17 +13,26 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * A student's request to receive a FOUND item. The admin reviews it and approves or rejects it.
- * Status changes go through ClaimStatus, the same way Item uses ItemStatus.
+ * WHAT THIS FILE DOES:
+ * The MODEL for one CLAIM: a student's request to receive a FOUND item.
+ * The admin reviews each claim, then approves or rejects it.
+ * Each row in the "claims" table becomes one Claim object.
+ *
+ * DITO PUMAPASOK: OOP - Encapsulation (private fields, validated setters),
+ * Inheritance (claimant is a Student, which is a User), and Abstraction through
+ * ClaimStatus rules. DSA - the submittedAt time decides the first-come, first-served
+ * order in the PendingClaimQueue.
  */
 @Entity
 @Table(name = "claims")
 public class Claim {
 
+    // Primary key, given by the database automatically.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // The item being claimed. Many claims can point to one item (one item, many claimants).
     @ManyToOne(optional = false)
     private Item item;
 
@@ -31,20 +40,24 @@ public class Claim {
     @ManyToOne(optional = false)
     private Student claimant;
 
+    // The student's reason why the item is theirs.
     @Column(nullable = false, length = 500)
     private String ownershipExplanation;
 
+    // The proof the student says they can show.
     @Column(nullable = false, length = 300)
     private String proofDetails;
 
+    // PENDING, APPROVED, REJECTED, or COMPLETED.
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ClaimStatus status;
 
+    // The time the student submitted the claim. Used for first-come, first-served order.
     @Column(nullable = false)
     private LocalDateTime submittedAt;
 
-    // The admin's reason, required when a claim is rejected.
+    // The admin's reason. Required when a claim is rejected, and shown to the student.
     @Column(length = 300)
     private String decisionNote;
 
@@ -53,17 +66,19 @@ public class Claim {
     }
 
     /**
-     * Creates a claim. Inputs: the item, the student claiming it,
-     * why the item belongs to them, and what proof they can show.
+     * Creates a NEW claim when a student submits the claim form.
      * Rules checked here: the item must be FOUND, and nobody can claim their own report.
+     * The claim starts as PENDING, which means "waiting for admin review".
      */
     public Claim(Item item, Student claimant, String ownershipExplanation, String proofDetails) {
         if (item == null || claimant == null) {
             throw new IllegalArgumentException("A claim needs an item and a student.");
         }
+        // Rule 1: only FOUND items can be claimed.
         if (!item.isClaimable()) {
             throw new IllegalStateException("This item cannot be claimed.");
         }
+        // Rule 2: nobody can claim the item they reported.
         if (item.isReportedBy(claimant)) {
             throw new IllegalStateException("You cannot claim an item you reported yourself.");
         }
@@ -144,14 +159,14 @@ public class Claim {
 
     /**
      * Rejects the claim. The admin must give a reason, which the student can read.
-     * Input: the reason. Throws IllegalArgumentException if the reason is blank.
+     * Throws IllegalArgumentException if the reason is blank.
      */
     public void reject(String reason) {
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("Please give a reason for rejecting this claim.");
         }
-        moveTo(ClaimStatus.REJECTED);
-        this.decisionNote = reason.trim();
+        moveTo(ClaimStatus.REJECTED);       // change the status first (it checks the rule)
+        this.decisionNote = reason.trim();  // then save the reason
     }
 
     /** Marks the claim COMPLETED after the item is handed over. Only an APPROVED claim can complete. */
@@ -161,7 +176,8 @@ public class Claim {
 
     /**
      * Moves to the next status, but only if ClaimStatus allows it.
-     * Input: the target status. Throws IllegalStateException when the move is not allowed.
+     * Throws IllegalStateException when the move is not allowed.
+     * Every status change goes through here, so the rules are never skipped.
      */
     private void moveTo(ClaimStatus next) {
         if (!status.canTransitionTo(next)) {
