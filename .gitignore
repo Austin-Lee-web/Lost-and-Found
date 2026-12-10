@@ -1,0 +1,6 @@
+# Local runtime data (live H2 database and uploads). Do not commit.
+data/
+# Build output
+target/
+# JVM crash and replay logs
+*.log
