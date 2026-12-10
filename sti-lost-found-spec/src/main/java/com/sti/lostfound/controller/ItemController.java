@@ -26,6 +26,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Controller for the Item Details page (/items/{id}). It shows one item, lets a student submit
+ * a claim from the form on the same page, and lets the owner cancel a LOST report.
+ * It also decides which buttons and contact details each viewer is allowed to see.
+ *
+ * DITO PUMAPASOK: OOP - the instanceof check only lets a Student object submit a claim
+ * (polymorphism through the User parent class). DSA - the item lookup goes through the HashMap
+ * inside ItemService.findById(), and the claim check loops through an ArrayList of claims.
+ */
+
+/**
  * Item Details page. The claim form is on the same page, so there is no separate claim page.
  * Students and admins both use this page; the buttons they see depend on their role.
  */

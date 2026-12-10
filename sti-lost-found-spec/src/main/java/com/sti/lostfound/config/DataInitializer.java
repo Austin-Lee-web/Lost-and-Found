@@ -19,6 +19,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Runs once when the app starts. If the user table is empty, it seeds the sample data (1 admin,
+ * 3 students, 6 items, 2 claims). Then it loads the in-memory ArrayList, HashMap, Queue, and Stack
+ * from the database. The Stack starts empty because no admin action has happened yet.
+ *
+ * DITO PUMAPASOK: OOP - inheritance (Admin and Student are both saved as User objects) and
+ * encapsulation (passwords are hashed with PasswordEncoder before saving). DSA - loadAll() fills the
+ * ArrayList (all items), the HashMap (items by id), and the Queue (pending claims, oldest first).
+ */
+
+/**
  * Runs once when the app starts.
  * 1) If the database is empty, it loads the sample data (1 admin, 3 students, 6 items, 2 claims).
  * 2) It then fills the ArrayList, HashMap, Queue, and Stack from the database.

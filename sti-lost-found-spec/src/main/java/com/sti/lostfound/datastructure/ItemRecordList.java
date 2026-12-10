@@ -9,6 +9,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Wraps an ArrayList of every item so the Browse page can search and filter them.
+ *
+ * DITO PUMAPASOK: DSA - ArrayList with a linear search (each item is checked once in a loop).
+ * OOP - method overloading: search(keyword) calls search(keyword, category, status) with null filters,
+ * and all() returns a copy so callers cannot change the real list (encapsulation).
+ */
+
+/**
  * DSA: ArrayList - keeps every item in memory so the Browse page can search and filter quickly.
  * Each item is checked one by one in a loop (a linear search), which is fine for a small school system.
  */

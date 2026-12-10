@@ -9,6 +9,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Sets the security rules: which URLs are public, which URLs only students or only admins may open,
+ * the login and logout pages, and the access-denied page. After login, each user is sent to the
+ * dashboard that their own class reports.
+ *
+ * DITO PUMAPASOK: OOP - polymorphism (Student and Admin each return a different dashboard URL through
+ * getDashboardUrl()), and abstraction (the security filter chain is built from the HttpSecurity
+ * interface). DSA - none in this file.
+ */
+
+/**
  * Who may open which page.
  * Students can open /student/**, admins can open /admin/**, and everyone else must log in first.
  * After login, each user goes to the dashboard that their own class reports (polymorphism).

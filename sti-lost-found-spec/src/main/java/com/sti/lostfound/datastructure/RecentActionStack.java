@@ -6,6 +6,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Holds the admin actions in a Stack, so the newest action is on top and can be undone first.
+ *
+ * DITO PUMAPASOK: DSA - Stack (LIFO) built on ArrayDeque. push() adds an action on top, pop() takes
+ * the top one for Undo, and recent() shows the newest entries for the dashboard. OOP - encapsulation
+ * (the deque is private), and abstraction (the stack stores AdminAction objects, and each one holds
+ * its own undo Runnable).
+ */
+
+/**
  * DSA: Stack (LIFO - last in, first out) - recent admin actions.
  * The newest action is on top, so "Undo last action" takes the top one.
  * push() puts an action on top, and pop() takes the top one off.

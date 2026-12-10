@@ -23,6 +23,17 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Pages for admins: the Admin Dashboard (summary numbers, the next claim in line, recent admin
+ * actions with an Undo button) and the History and Records page (the audit log with a keyword and
+ * a date range, and delete for checked lines).
+ *
+ * DITO PUMAPASOK: DSA - the next claim comes from the front of the Queue (first come, first served),
+ * Undo pops the top of the Stack, the dashboard peeks at the top 5 Stack entries, and the History
+ * results are an ArrayList. OOP - constructor injection of service interfaces (abstraction).
+ */
+
+/**
  * Pages for admins: dashboard (with Undo), and the History page.
  * The URL prefix /admin is limited to admins by SecurityConfig.
  */

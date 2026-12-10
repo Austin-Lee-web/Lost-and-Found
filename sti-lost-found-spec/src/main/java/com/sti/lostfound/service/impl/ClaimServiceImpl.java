@@ -21,6 +21,19 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Implements the claim rules from ClaimService: submit a claim, approve it (which rejects the rival
+ * claims), reject it with a reason, and complete it (the item becomes RETURNED). Every decision is
+ * also written to the Queue, the Stack (for Undo), and the activity log.
+ *
+ * DITO PUMAPASOK: OOP - abstraction (this class implements the ClaimService interface), encapsulation
+ * (status changes go through methods such as claim.approve() and item.changeStatus(), which check the
+ * allowed transitions), and polymorphism through the User type. DSA - the Queue (enqueueClaim,
+ * removeClaim, nextClaimToReview), the Stack (recordAction with an undo Runnable), and a stream
+ * filter over an ArrayList of claims to find the rival claims.
+ */
+
+/**
  * OOP: Abstraction in use - implements the ClaimService contract.
  * Applies the claim rules: one claim per student per item, approval rejects rival claims,
  * and every decision is recorded on the Stack (for Undo) and in the audit log.

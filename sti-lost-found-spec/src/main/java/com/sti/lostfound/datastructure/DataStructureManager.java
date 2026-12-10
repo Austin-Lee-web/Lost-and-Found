@@ -10,6 +10,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Keeps the four in-memory data structures in one place and keeps them in sync with the database.
+ * Services call its methods every time an item, claim, or admin action changes. Spring creates one
+ * shared instance of it.
+ *
+ * DITO PUMAPASOK: DSA - it holds all four structures: ArrayList (ItemRecordList), HashMap (ItemIndex),
+ * Queue (PendingClaimQueue), and Stack (RecentActionStack). OOP - encapsulation (the fields are private
+ * and final, and only the methods are public) and composition (this class is made of the four
+ * structure objects).
+ */
+
+/**
  * Keeps the four in-memory data structures together and in sync with the database.
  * Services call these methods every time an item, claim, or admin action changes.
  * Spring creates one instance of this class, and every service shares it.

@@ -26,6 +26,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Pages for students: the dashboard, Report an Item (LOST or FOUND, with a prefilled form when
+ * a finder clicks "I Found This Item"), Browse Items with search and filters, and My Activity.
+ *
+ * DITO PUMAPASOK: OOP - inheritance (the logged-in User is cast to Student), method overloading
+ * (ItemService.search(keyword) and search(keyword, category, status)), and abstraction (the
+ * controller only talks to the service interfaces). DSA - Browse results come from the ArrayList
+ * search, the fromItem prefill uses the HashMap lookup, and the dashboard uses a stream to take
+ * only the newest 3 records.
+ */
+
+/**
  * Pages for students: dashboard, Report an Item, Browse Items, and My Activity.
  * The URL prefix /student is limited to students by SecurityConfig.
  */

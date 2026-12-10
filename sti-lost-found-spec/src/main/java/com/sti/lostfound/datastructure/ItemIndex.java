@@ -7,6 +7,15 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Stores items in a HashMap keyed by item id, so one item can be found without looping through the list.
+ * Used by the Item Details page.
+ *
+ * DITO PUMAPASOK: DSA - HashMap, with an average lookup time of O(1). OOP - encapsulation (the map is
+ * private, and find() returns an Optional, so an empty result is handled safely).
+ */
+
+/**
  * DSA: HashMap - finds one item by its id instantly, without looping through the list.
  * Used by the Item Details page.
  */

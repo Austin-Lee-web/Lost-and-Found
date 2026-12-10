@@ -23,6 +23,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
+ * WHAT THIS FILE DOES:
+ * Controller for the Manage page, which has three tabs: Items, Claims, and Users. It changes item
+ * status, approves, rejects, or completes claims, and adds, edits, activates, or deletes accounts.
+ * Each tab is a link (?tab=...), so no JavaScript is used.
+ *
+ * DITO PUMAPASOK: OOP - abstraction (the services are interfaces), encapsulation (the form is
+ * checked with @Valid before it reaches the service), and inheritance (createAdmin and
+ * createStudent both create a User subclass). DSA - the claim actions update the Queue and the
+ * Stack inside the services, and the tables are lists (ArrayList) returned by the searches.
+ */
+
+/**
  * The Manage page with three tabs: Items, Claims, and Users.
  * Each tab is a link (?tab=items, ?tab=claims, ?tab=users), so no JavaScript is needed.
  */
