@@ -63,8 +63,9 @@ public class DataInitializer implements CommandLineRunner {
      */
     private void seedSampleData() {
         // OOP: Inheritance - Admin and Student are both Users.
-        Admin admin = userRepository.save(new Admin("Maria Santos", "admin@sti.edu",
+               userRepository.save(new Admin("Maria Santos", "admin@sti.edu",
                 passwordEncoder.encode("Admin123!")));
+                
         Student juan = userRepository.save(new Student("Juan Dela Cruz", "student@sti.edu",
                 passwordEncoder.encode("Student123!"), "2024-00101"));
         Student ana = userRepository.save(new Student("Ana Reyes", "student2@sti.edu",

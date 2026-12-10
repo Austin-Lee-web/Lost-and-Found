@@ -1,6 +1,6 @@
 package com.sti.lostfound.controller;
 
-import com.sti.lostfound.model.Claim;
+
 import com.sti.lostfound.model.ClaimStatus;
 import com.sti.lostfound.model.ItemStatus;
 import com.sti.lostfound.security.CustomUserDetails;

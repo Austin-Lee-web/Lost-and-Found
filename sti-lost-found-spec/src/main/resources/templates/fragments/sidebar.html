@@ -14,11 +14,9 @@
             </div>
         </div>
         <nav>
-            <!-- Highlight the link whose URL matches the page being shown -->
             <a th:each="link : ${menuLinks}"
                th:href="@{${link.url}}"
-               th:text="${link.label}"
-               th:classappend="${#httpServletRequest.requestURI.startsWith(link.url)} ? 'active' : ''">Dashboard</a>
+               th:text="${link.label}">Dashboard</a>
         </nav>
     </aside>
 </div>
