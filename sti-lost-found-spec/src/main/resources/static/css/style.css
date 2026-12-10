@@ -66,14 +66,20 @@ a { color: var(--blue); }
 .brand-sub { font-size: 0.85rem; opacity: 0.75; }
 .sidebar nav { display: flex; flex-direction: column; padding-top: 0.9rem; gap: 0.15rem; }
 .sidebar nav a {
-    color: rgba(255,255,255,0.92); text-decoration: none; padding: 0.8rem 1.4rem; font-size: 1.02rem;
-    border-left: 4px solid transparent; transition: background 0.15s ease, color 0.15s ease;
+    display: block; margin: 0 0.8rem; padding: 0.75rem 1rem;
+    color: rgba(255,255,255,0.84); text-decoration: none; font-size: 1rem; font-weight: 500;
+    border-left: 4px solid transparent; border-radius: 9px;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
-.sidebar nav a:hover { background: rgba(255,255,255,0.09); color: var(--white); }
+.sidebar nav a:hover {
+    background: rgba(255,255,255,0.07); color: var(--white); transform: translateX(2px);
+}
 .sidebar nav a.active {
-    background: linear-gradient(90deg, rgba(255,199,44,0.18), rgba(255,199,44,0));
-    border-left-color: var(--yellow); font-weight: 700; color: var(--white);
+    background: linear-gradient(90deg, #0d5aa7 0%, #0a4a8e 100%);
+    color: var(--white); font-weight: 600; border-left-color: var(--yellow);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
 }
+.sidebar nav a.active:hover { transform: none; }
 
 /* Phone menu: hidden checkbox + label. The label shows only on small screens. */
 .nav-toggle { display: none; }

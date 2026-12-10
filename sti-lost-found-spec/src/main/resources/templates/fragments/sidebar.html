@@ -1,5 +1,7 @@
 <!-- Sidebar menu. The links come from the user's own getMenuLinks() (polymorphism),
-     so a student and an admin see different menus with the same HTML. -->
+     so a student and an admin see different menus with the same HTML.
+     The link whose address equals the current page gets the "active" class and aria-current="page".
+     The check is done on the server, so the highlight stays after a refresh. -->
 <div th:fragment="sidebar" class="sidebar-wrap">
     <!-- Pure CSS menu for phones: a checkbox acts as the switch (no JavaScript). -->
     <input type="checkbox" id="nav-toggle" class="nav-toggle">
@@ -16,7 +18,9 @@
         <nav>
             <a th:each="link : ${menuLinks}"
                th:href="@{${link.url}}"
-               th:text="${link.label}">Dashboard</a>
+               th:text="${link.label}"
+               th:classappend="${link.url == currentPath} ? 'active' : ''"
+               th:attr="aria-current=${link.url == currentPath} ? 'page' : null">Dashboard</a>
         </nav>
     </aside>
 </div>
