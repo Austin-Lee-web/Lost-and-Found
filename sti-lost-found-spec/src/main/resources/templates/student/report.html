@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- Report an Item: ONE form for both LOST and FOUND. The type is chosen at the top. -->
+<!-- Report an Item: two different forms in ONE template. The student picks LOST or FOUND first
+     (a normal link, no JavaScript), and the page shows only the questions that make sense for that choice.
+     th:if is the server-side switch: Thymeleaf decides which block to send to the browser. -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Report an Item')}"></head>
 <body>
@@ -12,7 +14,7 @@
 
             <div class="page-head">
                 <h1>Report an Item</h1>
-                <p>Lost something, or found something? Fill in one form. Fields marked * are required.</p>
+                <p th:if="${fromItem == null}">Choose what happened first. The questions below change depending on your choice.</p>
             </div>
 
             <!-- Shown when the finder came from a LOST item (I Found This Item) -->
@@ -21,19 +23,28 @@
                 The name, category, and contact details are filled in already. Please complete the rest.
             </div>
 
+            <!-- Switch between the two forms. Hidden when the finder came from a LOST item, because that is always FOUND. -->
+            <nav class="report-switch" th:if="${fromItem == null}" aria-label="Choose report type">
+                <a th:href="@{/student/report(type='LOST')}"
+                   th:classappend="${itemForm.type?.name() == 'LOST'} ? 'btn-primary' : 'btn-outline'"
+                   class="btn" th:attr="aria-current=${itemForm.type?.name() == 'LOST'} ? 'page' : null">I lost an item</a>
+                <a th:href="@{/student/report(type='FOUND')}"
+                   th:classappend="${itemForm.type?.name() == 'FOUND'} ? 'btn-primary' : 'btn-outline'"
+                   class="btn" th:attr="aria-current=${itemForm.type?.name() == 'FOUND'} ? 'page' : null">I found an item</a>
+            </nav>
+
             <form th:action="@{/student/report}" th:object="${itemForm}" method="post"
                   enctype="multipart/form-data" class="form card">
 
-                <!-- Lost or Found choice at the top -->
-                <fieldset class="type-choice">
-                    <legend>What did you do? *</legend>
-                    <label class="choice"><input type="radio" th:field="*{type}" value="LOST"> I lost an item</label>
-                    <label class="choice"><input type="radio" th:field="*{type}" value="FOUND"> I found an item</label>
-                    <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</span>
-                </fieldset>
+                <!-- The chosen type, sent with the form so the server knows which rules to check -->
+                <input type="hidden" th:field="*{type}">
 
                 <!-- Set only when the finder came from a LOST item: links this found report to it -->
                 <input type="hidden" th:if="${fromItem != null}" th:field="*{lostItemId}">
+
+                <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</span>
+
+                <!-- ============ Questions for BOTH types ============ -->
 
                 <!-- Item name -->
                 <label for="name">Item name *</label>
@@ -48,43 +59,64 @@
                 </select>
                 <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Error</span>
 
-                <!-- Date lost or found -->
-                <label for="occurredDate">Date lost or found *</label>
-                <input id="occurredDate" type="date" th:field="*{occurredDate}">
-                <span class="field-error" th:if="${#fields.hasErrors('occurredDate')}" th:errors="*{occurredDate}">Error</span>
+                <!-- ============ LOST form ============ -->
+                <th:block th:if="${itemForm.type?.name() == 'LOST'}">
+                    <label for="occurredDate">Date you lost it *</label>
+                    <input id="occurredDate" type="date" th:field="*{occurredDate}">
+                    <span class="field-error" th:if="${#fields.hasErrors('occurredDate')}" th:errors="*{occurredDate}">Error</span>
 
-                <!-- Location -->
-                <label for="location">Location where it was lost or found *</label>
-                <input id="location" type="text" th:field="*{location}" maxlength="150" placeholder="e.g. Library, 2nd floor">
-                <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Error</span>
+                    <label for="location">Where did you lose it? *</label>
+                    <input id="location" type="text" th:field="*{location}" maxlength="150" placeholder="e.g. Library, 2nd floor">
+                    <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Error</span>
 
-                <!-- Description -->
-                <label for="description">Description *</label>
-                <textarea id="description" th:field="*{description}" rows="3" maxlength="500"
-                          placeholder="Color, size, brand, and other details"></textarea>
-                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
+                    <label for="description">Describe the item *</label>
+                    <textarea id="description" th:field="*{description}" rows="3" maxlength="500"
+                              placeholder="Color, size, brand, and other details"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
 
-                <!-- Identifying characteristics -->
-                <label for="identifyingFeatures">Identifying characteristics</label>
-                <input id="identifyingFeatures" type="text" th:field="*{identifyingFeatures}" maxlength="500"
-                       placeholder="e.g. scratch on the lid, name written inside">
-                <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
+                    <label for="identifyingFeatures">Distinguishing marks (optional)</label>
+                    <input id="identifyingFeatures" type="text" th:field="*{identifyingFeatures}" maxlength="500"
+                           placeholder="e.g. scratch on the lid, name written inside">
+                    <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
+                </th:block>
 
-                <!-- Secret mark: required for FOUND items. Only the real owner should know it. -->
-                <label for="secretMark">Secret mark (required for found items)</label>
-                <input id="secretMark" type="text" th:field="*{secretMark}" maxlength="100"
-                       placeholder="A hidden detail only the owner would know, e.g. a sticker inside">
-                <p class="small muted">Never shown on the website. A claimant must answer it correctly before the claim is sent.</p>
-                <span class="field-error" th:if="${#fields.hasErrors('secretMark')}" th:errors="*{secretMark}">Error</span>
+                <!-- ============ FOUND form ============ -->
+                <th:block th:if="${itemForm.type?.name() == 'FOUND'}">
+                    <label for="occurredDate">Date you found it *</label>
+                    <input id="occurredDate" type="date" th:field="*{occurredDate}">
+                    <span class="field-error" th:if="${#fields.hasErrors('occurredDate')}" th:errors="*{occurredDate}">Error</span>
 
-                <!-- Found items only: where the item is now -->
-                <label for="custodyLocation">Where is the item now? (required for found items)</label>
-                <input id="custodyLocation" type="text" th:field="*{custodyLocation}" maxlength="150"
-                       placeholder="e.g. Admin Office, Lost and Found Office">
-                <span class="field-error" th:if="${#fields.hasErrors('custodyLocation')}" th:errors="*{custodyLocation}">Error</span>
+                    <label for="location">Where did you find it? *</label>
+                    <input id="location" type="text" th:field="*{location}" maxlength="150" placeholder="e.g. Library, 2nd floor">
+                    <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Error</span>
+
+                    <label for="description">Describe the item *</label>
+                    <textarea id="description" th:field="*{description}" rows="3" maxlength="500"
+                              placeholder="Color, size, brand, and other details"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
+
+                    <label for="identifyingFeatures">Distinguishing marks you noticed (optional)</label>
+                    <input id="identifyingFeatures" type="text" th:field="*{identifyingFeatures}" maxlength="500"
+                           placeholder="e.g. scratch on the lid, name written inside">
+                    <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
+
+                    <!-- Secret mark: only the real owner should know it. Stored hashed, never shown on the site. -->
+                    <label for="secretMark">Secret mark *</label>
+                    <input id="secretMark" type="text" th:field="*{secretMark}" maxlength="100"
+                           placeholder="A hidden detail only the owner would know, e.g. a sticker inside">
+                    <p class="small muted">Never shown on the website. A claimant must answer it correctly before the claim is sent.</p>
+                    <span class="field-error" th:if="${#fields.hasErrors('secretMark')}" th:errors="*{secretMark}">Error</span>
+
+                    <label for="custodyLocation">Where is the item now? *</label>
+                    <input id="custodyLocation" type="text" th:field="*{custodyLocation}" maxlength="150"
+                           placeholder="e.g. Admin Office, Lost and Found Office">
+                    <span class="field-error" th:if="${#fields.hasErrors('custodyLocation')}" th:errors="*{custodyLocation}">Error</span>
+                </th:block>
+
+                <!-- ============ Questions for BOTH types, at the end ============ -->
 
                 <!-- Contact information -->
-                <label for="contactInfo">Contact information *</label>
+                <label for="contactInfo">Your contact information *</label>
                 <input id="contactInfo" type="text" th:field="*{contactInfo}" maxlength="150"
                        placeholder="Mobile number or email">
                 <span class="field-error" th:if="${#fields.hasErrors('contactInfo')}" th:errors="*{contactInfo}">Error</span>
