@@ -1,0 +1,199 @@
+package com.sti.lostfound.service.impl;
+
+import com.sti.lostfound.datastructure.DataStructureManager;
+import com.sti.lostfound.model.ActivityType;
+import com.sti.lostfound.model.Claim;
+import com.sti.lostfound.model.ClaimStatus;
+import com.sti.lostfound.model.Item;
+import com.sti.lostfound.model.ItemStatus;
+import com.sti.lostfound.model.Role;
+import com.sti.lostfound.model.Student;
+import com.sti.lostfound.model.User;
+import com.sti.lostfound.repository.ClaimRepository;
+import com.sti.lostfound.repository.ItemRepository;
+import com.sti.lostfound.service.ActivityLogService;
+import com.sti.lostfound.service.ClaimService;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * OOP: Abstraction in use - implements the ClaimService contract.
+ * Applies the claim rules: one claim per student per item, approval rejects rival claims,
+ * and every decision is recorded on the Stack (for Undo) and in the audit log.
+ */
+@Service
+public class ClaimServiceImpl implements ClaimService {
+
+    // A student may not claim the same item again while a claim is pending, approved, or completed.
+    private static final List<ClaimStatus> BLOCKING_STATUSES =
+            List.of(ClaimStatus.PENDING, ClaimStatus.APPROVED, ClaimStatus.COMPLETED);
+
+    private final ClaimRepository claimRepository;
+    private final ItemRepository itemRepository;
+    private final DataStructureManager data;
+    private final ActivityLogService activityLog;
+
+    /** Constructor injection: Spring provides every dependency. */
+    public ClaimServiceImpl(ClaimRepository claimRepository, ItemRepository itemRepository,
+                            DataStructureManager data, ActivityLogService activityLog) {
+        this.claimRepository = claimRepository;
+        this.itemRepository = itemRepository;
+        this.data = data;
+        this.activityLog = activityLog;
+    }
+
+    /**
+     * Submits a claim. The Claim constructor checks that the item is FOUND and that the student
+     * did not report it. This method checks for a duplicate claim, then joins the review queue.
+     */
+    @Override
+    @Transactional
+    public Claim submitClaim(Long itemId, Student claimant, String ownershipExplanation, String proofDetails) {
+        Item item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new IllegalArgumentException("That item could not be found."));
+        if (claimRepository.existsByItemAndClaimantAndStatusIn(item, claimant, BLOCKING_STATUSES)) {
+            throw new IllegalStateException("You have already claimed this item.");
+        }
+        Claim claim = new Claim(item, claimant, ownershipExplanation, proofDetails);
+        Claim saved = claimRepository.save(claim);
+        data.enqueueClaim(saved);                 // DSA: Queue - added to the back of the line
+        activityLog.log(ActivityType.CLAIM_SUBMITTED,
+                "Claim #" + saved.getId() + " submitted for " + item.getTicketNumber(), claimant);
+        return saved;
+    }
+
+    /**
+     * Approves a claim, then:
+     * 1) the item becomes CLAIMED,
+     * 2) every other PENDING claim for the same item is rejected,
+     * 3) the action is pushed on the Stack so it can be undone.
+     */
+    @Override
+    @Transactional
+    public Claim approveClaim(Long claimId, User admin) {
+        requireAdmin(admin);
+        Claim claim = getClaimOrThrow(claimId);
+        Item item = claim.getItem();
+        ItemStatus previousItemStatus = item.getStatus();
+
+        claim.approve();                          // PENDING -> APPROVED, checked by ClaimStatus
+        item.changeStatus(ItemStatus.CLAIMED);    // FOUND -> CLAIMED, checked by ItemStatus
+
+        // Find the rival claims: other PENDING claims on the same item
+        List<Claim> rivals = claimRepository.findByItem(item).stream()
+                .filter(other -> !other.getId().equals(claim.getId()))
+                .filter(other -> other.getStatus() == ClaimStatus.PENDING)
+                .toList();
+        for (Claim rival : rivals) {
+            rival.reject("Another claim for this item was approved.");
+            data.removeClaim(rival);              // DSA: remove them from the queue too
+        }
+
+        claimRepository.save(claim);
+        claimRepository.saveAll(rivals);
+        itemRepository.save(item);
+        data.removeClaim(claim);
+        data.updateItem(item);
+
+        activityLog.log(ActivityType.CLAIM_APPROVED,
+                "Approved claim #" + claim.getId() + " for " + item.getTicketNumber(), admin);
+        data.recordAction("Approved claim #" + claim.getId() + " for " + item.getTicketNumber(),
+                () -> undoApproval(claim, item, previousItemStatus, rivals));   // DSA: Stack push
+        return claim;
+    }
+
+    /** Rejects a claim with a required reason, removes it from the queue, and records it for Undo. */
+    @Override
+    @Transactional
+    public Claim rejectClaim(Long claimId, String reason, User admin) {
+        requireAdmin(admin);
+        Claim claim = getClaimOrThrow(claimId);
+        claim.reject(reason);                     // the reason is required and checked by Claim
+        Claim saved = claimRepository.save(claim);
+        data.removeClaim(saved);
+        activityLog.log(ActivityType.CLAIM_REJECTED,
+                "Rejected claim #" + saved.getId() + ": " + saved.getDecisionNote(), admin);
+        data.recordAction("Rejected claim #" + saved.getId(), () -> undoRejection(saved));   // DSA: Stack push
+        return saved;
+    }
+
+    /** Marks an approved claim COMPLETED and the item RETURNED after the handover. */
+    @Override
+    @Transactional
+    public Claim completeClaim(Long claimId, User admin) {
+        requireAdmin(admin);
+        Claim claim = getClaimOrThrow(claimId);
+        claim.complete();                         // APPROVED -> COMPLETED
+        Item item = claim.getItem();
+        item.changeStatus(ItemStatus.RETURNED);   // CLAIMED -> RETURNED
+        claimRepository.save(claim);
+        itemRepository.save(item);
+        data.updateItem(item);
+        activityLog.log(ActivityType.CLAIM_COMPLETED,
+                "Completed claim #" + claim.getId() + "; " + item.getTicketNumber() + " returned", admin);
+        return claim;
+    }
+
+    /** Returns the claim at the front of the queue (first come, first served). */
+    @Override
+    public Optional<Claim> nextClaimToReview() {
+        return data.nextClaimToReview();
+    }
+
+    /** Returns one student's claims, newest first. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Claim> claimsOf(Student claimant) {
+        return claimRepository.findByClaimantOrderBySubmittedAtDesc(claimant);
+    }
+
+    /** Returns every claim, newest first, for the admin Manage page. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Claim> findAll() {
+        return claimRepository.findAll(Sort.by(Sort.Direction.DESC, "submittedAt"));
+    }
+
+    /**
+     * Reverses an approval: the claim goes back to PENDING, the item goes back to FOUND,
+     * and the rival claims are restored and put back in the queue.
+     * Used only by Undo, through the Stack.
+     */
+    private void undoApproval(Claim claim, Item item, ItemStatus previousItemStatus, List<Claim> rivals) {
+        claim.restoreStatus(ClaimStatus.PENDING);
+        claimRepository.save(claim);
+        data.enqueueClaim(claim);
+        for (Claim rival : rivals) {
+            rival.restoreStatus(ClaimStatus.PENDING);
+            claimRepository.save(rival);
+            data.enqueueClaim(rival);
+        }
+        item.restoreStatus(previousItemStatus);
+        itemRepository.save(item);
+        data.updateItem(item);
+    }
+
+    /** Reverses a rejection: the claim goes back to PENDING and into the queue. Used only by Undo. */
+    private void undoRejection(Claim claim) {
+        claim.restoreStatus(ClaimStatus.PENDING);
+        claimRepository.save(claim);
+        data.enqueueClaim(claim);
+    }
+
+    /** Loads a claim by id, or throws a clear message if it does not exist. */
+    private Claim getClaimOrThrow(Long claimId) {
+        return claimRepository.findById(claimId)
+                .orElseThrow(() -> new IllegalArgumentException("That claim could not be found."));
+    }
+
+    /** Only administrators can review claims. Throws IllegalStateException for anyone else. */
+    private void requireAdmin(User user) {
+        if (user == null || user.getRole() != Role.ADMIN) {
+            throw new IllegalStateException("Only administrators can review claims.");
+        }
+    }
+}

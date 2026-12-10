@@ -169,4 +169,13 @@ public class Claim {
         }
         this.status = next;
     }
+
+    /**
+     * Puts the claim back to an earlier status and clears the decision note.
+     * ONLY the Undo feature uses this. Normal changes must go through approve/reject/complete.
+     */
+    public void restoreStatus(ClaimStatus previous) {
+        this.status = previous;
+        this.decisionNote = null;
+    }
 }

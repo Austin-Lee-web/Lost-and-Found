@@ -271,4 +271,12 @@ public class Item {
     public boolean isReportedBy(User user) {
         return user != null && reporter.getId() != null && reporter.getId().equals(user.getId());
     }
+
+    /**
+     * Puts the status back to an earlier value. ONLY the Undo feature uses this, to reverse
+     * the last admin action. Normal status changes must go through changeStatus().
+     */
+    public void restoreStatus(ItemStatus previous) {
+        this.status = previous;
+    }
 }

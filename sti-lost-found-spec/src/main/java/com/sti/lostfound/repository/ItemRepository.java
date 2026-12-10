@@ -1,0 +1,19 @@
+package com.sti.lostfound.repository;
+
+import com.sti.lostfound.model.Item;
+import com.sti.lostfound.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+/**
+ * Database access for items. Spring creates the SQL from the method names.
+ */
+public interface ItemRepository extends JpaRepository<Item, Long> {
+
+    /** Finds an item by its ticket number, for example LF-3FA92C1B. */
+    Optional<Item> findByTicketNumber(String ticketNumber);
+
+    /** True if this user has reported at least one item. Used before deleting a user. */
+    boolean existsByReporter(User reporter);
+}
