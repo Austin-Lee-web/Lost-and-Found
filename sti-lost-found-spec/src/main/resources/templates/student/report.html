@@ -74,7 +74,7 @@
                               placeholder="Color, size, brand, and other details"></textarea>
                     <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
 
-                    <label for="identifyingFeatures">Distinguishing marks (optional)</label>
+                    <label for="identifyingFeatures">Identifying characteristics (optional)</label>
                     <input id="identifyingFeatures" type="text" th:field="*{identifyingFeatures}" maxlength="500"
                            placeholder="e.g. scratch on the lid, name written inside">
                     <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
@@ -95,7 +95,7 @@
                               placeholder="Color, size, brand, and other details"></textarea>
                     <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
 
-                    <label for="identifyingFeatures">Distinguishing marks you noticed (optional)</label>
+                    <label for="identifyingFeatures">Identifying characteristics you noticed (optional)</label>
                     <input id="identifyingFeatures" type="text" th:field="*{identifyingFeatures}" maxlength="500"
                            placeholder="e.g. scratch on the lid, name written inside">
                     <span class="field-error" th:if="${#fields.hasErrors('identifyingFeatures')}" th:errors="*{identifyingFeatures}">Error</span>
