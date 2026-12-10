@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- My Activity: my reports and my claims, with their current status, in two tables. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Activity')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <div class="page-head">
+                <h1>My Activity</h1>
+                <p>Track the items you reported and the claims you made.</p>
+            </div>
+
+            <!-- Table 1: my reports -->
+            <section class="card">
+                <h2>My reports</h2>
+                <p class="empty" th:if="${#lists.isEmpty(reports)}">You have not reported any items yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(reports)}">
+                    <table class="table">
+                        <thead><tr><th>Ticket</th><th>Item</th><th>Type</th><th>Status</th><th>Reported</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="item : ${reports}">
+                            <td th:text="${item.ticketNumber}">LF-00000000</td>
+                            <td th:text="${item.name}">Item</td>
+                            <td><span class="tag" th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+                                      th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span></td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span></td>
+                            <td th:text="${#temporals.format(item.reportedAt, 'dd MMM yyyy')}">Date</td>
+                            <td><a th:href="@{/items/{id}(id=${item.id})}">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Table 2: my claims -->
+            <section class="card">
+                <h2>My claims</h2>
+                <p class="empty" th:if="${#lists.isEmpty(claims)}">You have not claimed any items yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(claims)}">
+                    <table class="table">
+                        <thead><tr><th>Item</th><th>Ticket</th><th>Status</th><th>Submitted</th><th>Admin note</th></tr></thead>
+                        <tbody>
+                        <tr th:each="claim : ${claims}">
+                            <td><a th:href="@{/items/{id}(id=${claim.item.id})}" th:text="${claim.item.name}">Item</a></td>
+                            <td th:text="${claim.item.ticketNumber}">LF-00000000</td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span></td>
+                            <td th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy')}">Date</td>
+                            <td th:text="${claim.decisionNote != null ? claim.decisionNote : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<!-- Shared <head>: page title and the one stylesheet. Used by every page. -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | STI Lost and Found'">STI Lost and Found</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>

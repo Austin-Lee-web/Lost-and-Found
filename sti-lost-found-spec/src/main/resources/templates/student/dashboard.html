@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Student dashboard: welcome, three numbers, my recent reports and claims, and the two big buttons. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <!-- Welcome -->
+            <section class="welcome">
+                <h1>Welcome back, <span th:text="${#strings.substringBefore(currentUser.fullName, ' ')}">Juan</span>!</h1>
+                <p>Here is what is happening with your reports and claims.</p>
+            </section>
+
+            <!-- Three summary numbers -->
+            <section class="stats">
+                <div class="stat"><span class="stat-label">My reports</span><strong th:text="${reportCount}">0</strong></div>
+                <div class="stat"><span class="stat-label">My claims</span><strong th:text="${claimCount}">0</strong></div>
+                <div class="stat"><span class="stat-label">Found items available</span><strong th:text="${availableCount}">0</strong></div>
+            </section>
+
+            <!-- Big buttons -->
+            <section class="big-buttons">
+                <a class="big-btn big-btn-primary" th:href="@{/student/report}">Report an Item</a>
+                <a class="big-btn big-btn-yellow" th:href="@{/student/browse}">Browse Items</a>
+            </section>
+
+            <div class="two-col">
+                <!-- My recent reports -->
+                <section class="card">
+                    <h2>My recent reports</h2>
+                    <p class="empty" th:if="${#lists.isEmpty(recentReports)}">No reports yet.</p>
+                    <ul class="simple-list" th:unless="${#lists.isEmpty(recentReports)}">
+                        <li th:each="item : ${recentReports}">
+                            <a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.name}">Item</a>
+                            <span class="muted" th:text="${item.ticketNumber}">LF-00000000</span>
+                            <span class="badge"
+                                  th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- My recent claims -->
+                <section class="card">
+                    <h2>My recent claims</h2>
+                    <p class="empty" th:if="${#lists.isEmpty(recentClaims)}">No claims yet. Open a found item in Browse Items to claim it.</p>
+                    <ul class="simple-list" th:unless="${#lists.isEmpty(recentClaims)}">
+                        <li th:each="claim : ${recentClaims}">
+                            <span th:text="${claim.item.name}">Item</span>
+                            <span class="badge"
+                                  th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

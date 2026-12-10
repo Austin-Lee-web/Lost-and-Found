@@ -43,13 +43,14 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public Item report(ItemStatus status, String name, ItemCategory category, String description,
                        String location, LocalDate occurredDate, String contactInfo,
-                       String identifyingFeatures, String imagePath, User reporter) {
+                       String identifyingFeatures, String custodyLocation, String imagePath, User reporter) {
         Item item = new Item(name, category, status, description, location,
                 occurredDate, contactInfo, reporter);
         item.setIdentifyingFeatures(identifyingFeatures);
+        item.setCustodyLocation(custodyLocation);   // required when the status is FOUND
         item.setImagePath(imagePath);
-        Item saved = itemRepository.save(item);   // the database gives the item its id here
-        data.addItem(saved);                      // keep the in-memory structures in sync
+        Item saved = itemRepository.save(item);     // the database gives the item its id here
+        data.addItem(saved);                        // keep the in-memory structures in sync
         activityLog.log(ActivityType.ITEM_REPORTED,
                 "Reported " + status + " item " + saved.getTicketNumber() + " (" + saved.getName() + ")", reporter);
         return saved;
@@ -61,7 +62,7 @@ public class ItemServiceImpl implements ItemService {
         return data.findItem(id);
     }
 
-    /** OOP: Method overloading - keyword only. Delegates to the three-filter version with no filters. */
+    /** OOP: Method overloading - keyword only. */
     @Override
     public List<Item> search(String keyword) {
         return data.searchItems(keyword);
@@ -71,6 +72,13 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public List<Item> search(String keyword, ItemCategory category, ItemStatus status) {
         return data.searchItems(keyword, category, status);
+    }
+
+    /** Returns one student's reports from the database, newest first. */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Item> reportsOf(User reporter) {
+        return itemRepository.findByReporterOrderByReportedAtDesc(reporter);
     }
 
     /**
@@ -86,7 +94,7 @@ public class ItemServiceImpl implements ItemService {
         }
         Item item = getOrThrow(itemId);
         ItemStatus before = item.getStatus();
-        item.changeStatus(next);                  // ItemStatus checks that the move is allowed
+        item.changeStatus(next);                    // ItemStatus checks that the move is allowed
         Item saved = itemRepository.save(item);
         data.updateItem(saved);
         activityLog.log(ActivityType.ITEM_STATUS_CHANGED,
@@ -105,7 +113,7 @@ public class ItemServiceImpl implements ItemService {
         if (!item.isReportedBy(actor)) {
             throw new IllegalStateException("Only the student who reported this item can cancel the report.");
         }
-        item.changeStatus(ItemStatus.CLOSED);     // LOST -> CLOSED, checked by ItemStatus
+        item.changeStatus(ItemStatus.CLOSED);       // LOST -> CLOSED, checked by ItemStatus
         Item saved = itemRepository.save(item);
         data.updateItem(saved);
         activityLog.log(ActivityType.ITEM_CANCELLED,

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Admin dashboard: summary numbers, the next claim to review (Queue), and recent actions (Stack) with Undo. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Admin Dashboard')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <div class="page-head">
+                <h1>Admin Dashboard</h1>
+                <p>Review claims, manage items and users, and check the history.</p>
+            </div>
+
+            <!-- Summary numbers -->
+            <section class="stats">
+                <div class="stat"><span class="stat-label">Pending claims</span><strong th:text="${pendingCount}">0</strong></div>
+                <div class="stat"><span class="stat-label">Lost items</span><strong th:text="${lostCount}">0</strong></div>
+                <div class="stat"><span class="stat-label">Found items</span><strong th:text="${foundCount}">0</strong></div>
+                <div class="stat"><span class="stat-label">User accounts</span><strong th:text="${userCount}">0</strong></div>
+            </section>
+
+            <div class="two-col">
+                <!-- Next claim to review: the front of the queue (first come, first served) -->
+                <section class="card">
+                    <h2>Next claim to review</h2>
+                    <p class="empty" th:if="${nextClaim == null}">No claims are waiting for review.</p>
+                    <div class="next-claim" th:unless="${nextClaim == null}">
+                        <p><strong th:text="${nextClaim.item.name}">Item</strong>
+                            <span class="muted" th:text="${nextClaim.item.ticketNumber}">LF-00000000</span></p>
+                        <p class="muted">Claimed by <span th:text="${nextClaim.claimant.fullName}">Student</span>
+                            on <span th:text="${#temporals.format(nextClaim.submittedAt, 'dd MMM yyyy, HH:mm')}">Date</span></p>
+                        <p th:text="${nextClaim.ownershipExplanation}">Explanation</p>
+                    </div>
+                    <a class="btn btn-primary" th:href="@{/admin/manage(tab='claims')}">Review claims</a>
+                </section>
+
+                <!-- Recent admin actions (Stack, newest on top) with Undo -->
+                <section class="card">
+                    <h2>Recent admin actions</h2>
+                    <p class="empty" th:if="${#lists.isEmpty(recentActions)}">No admin actions yet.</p>
+                    <ol class="simple-list" th:unless="${#lists.isEmpty(recentActions)}">
+                        <li th:each="action : ${recentActions}" th:text="${action.description()}">Approved claim</li>
+                    </ol>
+                    <form th:action="@{/admin/undo}" method="post" th:unless="${#lists.isEmpty(recentActions)}">
+                        <button type="submit" class="btn btn-outline">Undo last action</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Admin Manage: three tabs (Items, Claims, Users). Each tab is a link, so no JavaScript is needed. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <div class="page-head">
+                <h1>Manage</h1>
+                <p>Items, claims, and user accounts in one place.</p>
+            </div>
+
+            <!-- Tabs -->
+            <nav class="tabs">
+                <a th:href="@{/admin/manage(tab='items')}" th:classappend="${tab == 'items'} ? 'tab-active'">Items</a>
+                <a th:href="@{/admin/manage(tab='claims')}" th:classappend="${tab == 'claims'} ? 'tab-active'">Claims</a>
+                <a th:href="@{/admin/manage(tab='users')}" th:classappend="${tab == 'users'} ? 'tab-active'">Users</a>
+            </nav>
+
+            <!-- ===== ITEMS TAB ===== -->
+            <section class="card" th:if="${tab == 'items'}">
+                <h2>All items</h2>
+                <p class="empty" th:if="${#lists.isEmpty(items)}">No items yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+                    <table class="table">
+                        <thead><tr><th>Ticket</th><th>Item</th><th>Type</th><th>Status</th><th>Location</th><th>Change status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="item : ${items}">
+                            <td><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.ticketNumber}">LF-00000000</a></td>
+                            <td th:text="${item.name}">Item</td>
+                            <td th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(item.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span></td>
+                            <td th:text="${item.location}">Location</td>
+                            <td>
+                                <!-- Only LOST, FOUND, and CLOSED can be set by hand. CLAIMED and RETURNED come from claims. -->
+                                <form th:action="@{/admin/items/{id}/status(id=${item.id})}" method="post" class="inline">
+                                    <select name="status">
+                                        <option th:each="s : ${manualStatuses}" th:value="${s}"
+                                                th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}"
+                                                th:selected="${s == item.status}">Lost</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-small">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== CLAIMS TAB ===== -->
+            <section class="card" th:if="${tab == 'claims'}">
+                <h2>All claims</h2>
+                <p class="empty" th:if="${#lists.isEmpty(claims)}">No claims yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(claims)}">
+                    <table class="table">
+                        <thead><tr><th>#</th><th>Item</th><th>Claimant</th><th>Explanation</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="claim : ${claims}">
+                            <td th:text="${claim.id}">1</td>
+                            <td th:text="${claim.item.name}">Item</td>
+                            <td th:text="${claim.claimant.fullName}">Student</td>
+                            <td th:text="${claim.ownershipExplanation}">Explanation</td>
+                            <td th:text="${claim.proofDetails}">Proof</td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span>
+                                <div class="small muted" th:if="${claim.decisionNote != null}" th:text="${claim.decisionNote}">Note</div>
+                            </td>
+                            <td>
+                                <!-- Pending: approve, or reject with a reason -->
+                                <div th:if="${claim.status.name() == 'PENDING'}">
+                                    <form th:action="@{/admin/claims/{id}/approve(id=${claim.id})}" method="post" class="inline">
+                                        <button type="submit" class="btn btn-small btn-primary">Approve</button>
+                                    </form>
+                                    <form th:action="@{/admin/claims/{id}/reject(id=${claim.id})}" method="post" class="stack">
+                                        <input type="text" name="reason" required maxlength="300" placeholder="Reason for rejecting">
+                                        <button type="submit" class="btn btn-small btn-danger">Reject</button>
+                                    </form>
+                                </div>
+                                <!-- Approved: mark as handed over -->
+                                <form th:if="${claim.status.name() == 'APPROVED'}"
+                                      th:action="@{/admin/claims/{id}/complete(id=${claim.id})}" method="post" class="inline">
+                                    <button type="submit" class="btn btn-small btn-primary">Mark as handed over</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== USERS TAB ===== -->
+            <section th:if="${tab == 'users'}">
+                <!-- Add user -->
+                <div class="card">
+                    <h2>Add a user</h2>
+                    <form th:action="@{/admin/users}" th:object="${userForm}" method="post" class="form form-grid">
+                        <div>
+                            <label for="role">Role *</label>
+                            <select id="role" th:field="*{role}">
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}">Student</option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</span>
+                        </div>
+                        <div>
+                            <label for="userFullName">Full name *</label>
+                            <input id="userFullName" type="text" th:field="*{fullName}">
+                            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</span>
+                        </div>
+                        <div>
+                            <label for="userEmail">Email *</label>
+                            <input id="userEmail" type="email" th:field="*{email}">
+                            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+                        </div>
+                        <div>
+                            <label for="userPassword">Temporary password *</label>
+                            <input id="userPassword" type="password" th:field="*{password}">
+                            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+                        </div>
+                        <div>
+                            <label for="studentNumber">Student number (students only)</label>
+                            <input id="studentNumber" type="text" th:field="*{studentNumber}">
+                            <span class="field-error" th:if="${#fields.hasErrors('studentNumber')}" th:errors="*{studentNumber}">Error</span>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Add user</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- User table -->
+                <div class="card">
+                    <h2>All users</h2>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Edit name and email</th><th>Account</th></tr></thead>
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td th:text="${u.fullName}">Name</td>
+                                <td th:text="${u.email}">email</td>
+                                <td th:text="${u.role.name() == 'ADMIN'} ? 'Admin' : 'Student'">Student</td>
+                                <td th:text="${u.active} ? 'Yes' : 'No'">Yes</td>
+                                <td>
+                                    <form th:action="@{/admin/users/{id}/update(id=${u.id})}" method="post" class="stack">
+                                        <input type="text" name="fullName" th:value="${u.fullName}" required maxlength="100">
+                                        <input type="email" name="email" th:value="${u.email}" required>
+                                        <button type="submit" class="btn btn-small">Save</button>
+                                    </form>
+                                </td>
+                                <td class="stack">
+                                    <!-- Activate or deactivate (you cannot deactivate yourself; the service stops it) -->
+                                    <form th:action="@{/admin/users/{id}/active(id=${u.id})}" method="post" class="inline">
+                                        <input type="hidden" name="active" th:value="${!u.active}">
+                                        <button type="submit" class="btn btn-small btn-outline"
+                                                th:text="${u.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                                    </form>
+
+                                    <!-- Delete with a pure CSS confirmation box (no JavaScript) -->
+                                    <div class="confirm">
+                                        <input type="checkbox" th:id="'del-' + ${u.id}" class="confirm-toggle">
+                                        <label th:for="'del-' + ${u.id}" class="btn btn-small btn-danger">Delete</label>
+                                        <div class="confirm-box">
+                                            <p class="small">Delete this account? Accounts with reports or claims cannot be deleted.</p>
+                                            <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" class="inline">
+                                                <button type="submit" class="btn btn-small btn-danger">Yes, delete</button>
+                                            </form>
+                                            <label th:for="'del-' + ${u.id}" class="btn btn-small btn-outline">Keep</label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

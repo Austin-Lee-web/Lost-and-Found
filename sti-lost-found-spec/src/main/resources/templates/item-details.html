@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Item Details: full info, the Claim button and form (only when allowed), and owner or finder actions.
+     Students and admins both use this page. The sidebar follows the user's role automatically. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Item Details')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <a class="back-link" th:href="${isAdmin} ? @{/admin/manage?tab=items} : @{/student/browse}">&larr; Back</a>
+
+            <div class="detail-layout">
+                <!-- Left: the ticket and the photo -->
+                <section class="ticket ticket-big">
+                    <div class="ticket-top">
+                        <span class="ticket-no" th:text="${item.ticketNumber}">LF-00000000</span>
+                        <span class="tag" th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+                              th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
+                    </div>
+                    <h1 th:text="${item.name}">Item name</h1>
+                    <span class="stamp" th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+                    <img class="item-photo" th:if="${item.imagePath != null}"
+                         th:src="@{/uploads/{file}(file=${item.imagePath})}" alt="Item photo">
+                    <p class="empty" th:if="${item.imagePath == null}">No photo was uploaded.</p>
+                </section>
+
+                <!-- Right: the details and the actions -->
+                <section class="card">
+                    <dl class="details">
+                        <dt>Category</dt><dd th:text="${item.category.label}">Bag</dd>
+                        <dt>Date lost or found</dt><dd th:text="${#temporals.format(item.occurredDate, 'dd MMMM yyyy')}">Date</dd>
+                        <dt>Location</dt><dd th:text="${item.location}">Location</dd>
+                        <dt>Description</dt><dd th:text="${item.description}">Description</dd>
+                        <dt>Identifying characteristics</dt>
+                        <dd th:text="${item.identifyingFeatures != null ? item.identifyingFeatures : 'Not provided'}">Not provided</dd>
+                        <th:block th:if="${item.custodyLocation != null}">
+                            <dt>Where the item is now</dt><dd th:text="${item.custodyLocation}">Office</dd>
+                        </th:block>
+                        <dt>Reported by</dt><dd th:text="${item.reporter.fullName}">Name</dd>
+                        <th:block th:if="${showContact}">
+                            <dt>Contact information</dt><dd th:text="${item.contactInfo}">Contact</dd>
+                        </th:block>
+                    </dl>
+                    <p class="small muted" th:unless="${showContact}">
+                        Contact details are shown to the reporter, to admins, and to a student whose claim was approved.
+                    </p>
+
+                    <!-- Finder: the LOST item was found by someone else -->
+                    <div class="actions" th:if="${canFindIt}">
+                        <a class="btn btn-primary" th:href="@{/student/report(fromItem=${item.id})}">I Found This Item</a>
+                    </div>
+
+                    <!-- Owner: cancel the LOST report with a pure CSS confirmation box -->
+                    <div class="confirm" th:if="${canCancel}">
+                        <input type="checkbox" id="confirm-cancel" class="confirm-toggle">
+                        <label for="confirm-cancel" class="btn btn-danger">Cancel my report</label>
+                        <div class="confirm-box">
+                            <p>Cancel this lost report? This cannot be undone.</p>
+                            <form th:action="@{/items/{id}/cancel(id=${item.id})}" method="post" class="inline">
+                                <button type="submit" class="btn btn-danger">Yes, cancel report</button>
+                            </form>
+                            <label for="confirm-cancel" class="btn btn-outline">Keep report</label>
+                        </div>
+                    </div>
+
+                    <!-- Claim form: shown only when the item can be claimed by this user -->
+                    <div class="claim-box" th:if="${canClaim}">
+                        <h2>Claim this item</h2>
+                        <p class="muted">Tell the admin why this item is yours. Claims are reviewed first come, first served.</p>
+                        <form th:action="@{/items/{id}/claim(id=${item.id})}" th:object="${claimForm}" method="post" class="form">
+                            <label for="ownershipExplanation">Why does this item belong to you? *</label>
+                            <textarea id="ownershipExplanation" th:field="*{ownershipExplanation}" rows="3" maxlength="500"></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('ownershipExplanation')}" th:errors="*{ownershipExplanation}">Error</span>
+
+                            <label for="proofDetails">Proof you can show *</label>
+                            <input id="proofDetails" type="text" th:field="*{proofDetails}" maxlength="300"
+                                   placeholder="e.g. school ID, receipt, photo">
+                            <span class="field-error" th:if="${#fields.hasErrors('proofDetails')}" th:errors="*{proofDetails}">Error</span>
+
+                            <button type="submit" class="btn btn-primary">Claim this item</button>
+                        </form>
+                    </div>
+
+                    <!-- Why the claim is not allowed (LOST items, own reports, duplicates, admins) -->
+                    <p class="notice" th:unless="${canClaim}" th:text="${blockedReason}">Not available.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

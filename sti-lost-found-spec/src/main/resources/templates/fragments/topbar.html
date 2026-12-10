@@ -1,0 +1,17 @@
+<!-- Top bar: the system name, the current page title, the signed-in user, and the logout button. -->
+<header th:fragment="topbar(pageTitle)" class="topbar">
+    <div>
+        <div class="topbar-system">STI College Lost and Found Management System</div>
+        <div class="topbar-page" th:text="${pageTitle}">Dashboard</div>
+    </div>
+    <div class="topbar-user">
+        <div>
+            <div class="user-name" th:text="${currentUser?.fullName}">Name</div>
+            <div class="user-role" th:text="${currentUser?.role?.name() == 'ADMIN'} ? 'Administrator' : 'Student'">Student</div>
+        </div>
+        <!-- Logout is a form (POST) so Spring Security can check the CSRF token -->
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button type="submit" class="btn btn-ghost">Logout</button>
+        </form>
+    </div>
+</header>

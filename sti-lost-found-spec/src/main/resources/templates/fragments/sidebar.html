@@ -1,0 +1,24 @@
+<!-- Sidebar menu. The links come from the user's own getMenuLinks() (polymorphism),
+     so a student and an admin see different menus with the same HTML. -->
+<div th:fragment="sidebar" class="sidebar-wrap">
+    <!-- Pure CSS menu for phones: a checkbox acts as the switch (no JavaScript). -->
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="menu-label">&#9776; Menu</label>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-badge">LF</div>
+            <div>
+                <div class="brand-title">Lost and Found</div>
+                <div class="brand-sub">STI College</div>
+            </div>
+        </div>
+        <nav>
+            <!-- Highlight the link whose URL matches the page being shown -->
+            <a th:each="link : ${menuLinks}"
+               th:href="@{${link.url}}"
+               th:text="${link.label}"
+               th:classappend="${#httpServletRequest.requestURI.startsWith(link.url)} ? 'active' : ''">Dashboard</a>
+        </nav>
+    </aside>
+</div>

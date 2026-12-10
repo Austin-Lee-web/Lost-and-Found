@@ -1,0 +1,5 @@
+<!-- Success and error messages after an action. Shown at the top of the page. -->
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}">Saved.</div>
+    <div class="alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}">Something went wrong.</div>
+</div>

@@ -17,11 +17,12 @@ public interface ItemService {
 
     /**
      * Saves a new LOST or FOUND report. Every input is checked by the Item class.
+     * custodyLocation is required for FOUND items (where the item is kept now).
      * Result: the saved item, with its ticket number.
      */
     Item report(ItemStatus status, String name, ItemCategory category, String description,
                 String location, LocalDate occurredDate, String contactInfo,
-                String identifyingFeatures, String imagePath, User reporter);
+                String identifyingFeatures, String custodyLocation, String imagePath, User reporter);
 
     /** Finds an item by id using the HashMap. Result: the item, or empty if not found. */
     Optional<Item> findById(Long id);
@@ -38,9 +39,12 @@ public interface ItemService {
      */
     List<Item> search(String keyword, ItemCategory category, ItemStatus status);
 
+    /** Returns one student's reports, newest first, for the My Activity page. */
+    List<Item> reportsOf(User reporter);
+
     /**
      * Moves an item to a new status (used by the admin). The move must be allowed by ItemStatus.
-     * Result: the updated item.
+     * CLAIMED and RETURNED cannot be set here. Result: the updated item.
      */
     Item changeStatus(Long itemId, ItemStatus next, User actor);
 

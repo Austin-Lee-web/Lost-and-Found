@@ -4,6 +4,7 @@ import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -16,4 +17,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     /** True if this user has reported at least one item. Used before deleting a user. */
     boolean existsByReporter(User reporter);
+
+    /** One student's reports, newest first, for the My Activity page. */
+    List<Item> findByReporterOrderByReportedAtDesc(User reporter);
 }

@@ -1,0 +1,157 @@
+package com.sti.lostfound.controller;
+
+import com.sti.lostfound.dto.ClaimForm;
+import com.sti.lostfound.exception.ResourceNotFoundException;
+import com.sti.lostfound.model.Claim;
+import com.sti.lostfound.model.ClaimStatus;
+import com.sti.lostfound.model.Item;
+import com.sti.lostfound.model.ItemStatus;
+import com.sti.lostfound.model.Role;
+import com.sti.lostfound.model.Student;
+import com.sti.lostfound.model.User;
+import com.sti.lostfound.security.CustomUserDetails;
+import com.sti.lostfound.service.ClaimService;
+import com.sti.lostfound.service.ItemService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+/**
+ * Item Details page. The claim form is on the same page, so there is no separate claim page.
+ * Students and admins both use this page; the buttons they see depend on their role.
+ */
+@Controller
+public class ItemController {
+
+    private final ItemService itemService;
+    private final ClaimService claimService;
+
+    /** Constructor injection: Spring provides the services. */
+    public ItemController(ItemService itemService, ClaimService claimService) {
+        this.itemService = itemService;
+        this.claimService = claimService;
+    }
+
+    /** Shows one item. The HashMap lookup happens in ItemService.findById(). */
+    @GetMapping("/items/{id}")
+    public String details(@PathVariable Long id,
+                          @AuthenticationPrincipal CustomUserDetails principal,
+                          Model model) {
+        Item item = findItem(id);
+        renderDetails(item, principal.getUser(), model);
+        return "item-details";
+    }
+
+    /**
+     * A student submits a claim from the form on the Item Details page.
+     * If a field is empty, the same page comes back with the messages next to the fields.
+     */
+    @PostMapping("/items/{id}/claim")
+    public String submitClaim(@PathVariable Long id,
+                              @Valid @ModelAttribute("claimForm") ClaimForm form,
+                              BindingResult binding,
+                              @AuthenticationPrincipal CustomUserDetails principal,
+                              Model model,
+                              RedirectAttributes redirect) {
+        Item item = findItem(id);
+        if (binding.hasErrors()) {
+            renderDetails(item, principal.getUser(), model);
+            return "item-details";
+        }
+        try {
+            if (!(principal.getUser() instanceof Student student)) {   // OOP: only Student objects can claim
+                throw new IllegalStateException("Only students can submit a claim.");
+            }
+            claimService.submitClaim(id, student, form.getOwnershipExplanation(), form.getProofDetails());
+            redirect.addFlashAttribute("successMessage", "Your claim was submitted. An admin will review it.");
+            return "redirect:/student/activity";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            renderDetails(item, principal.getUser(), model);
+            return "item-details";
+        }
+    }
+
+    /** The owner cancels their own LOST report. The service checks the owner and the status again. */
+    @PostMapping("/items/{id}/cancel")
+    public String cancelReport(@PathVariable Long id,
+                               @AuthenticationPrincipal CustomUserDetails principal,
+                               RedirectAttributes redirect) {
+        itemService.cancelLostReport(id, principal.getUser());
+        redirect.addFlashAttribute("successMessage", "Your lost report was cancelled.");
+        return "redirect:/student/activity";
+    }
+
+    /** Finds the item or throws the 404 error. */
+    private Item findItem(Long id) {
+        return itemService.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("That item could not be found."));
+    }
+
+    /**
+     * Fills the model for the Item Details page. Decides what this viewer may see:
+     * contact details (reporter, admin, or a student with an approved claim),
+     * the Cancel button (owner of a LOST report), and the Claim form (when it is allowed).
+     */
+    private void renderDetails(Item item, User viewer, Model model) {
+        boolean isAdmin = viewer.getRole() == Role.ADMIN;
+        boolean isReporter = item.isReportedBy(viewer);
+        boolean hasApproved = false;
+        boolean hasActive = false;
+        if (viewer instanceof Student student) {
+            List<Claim> mine = claimService.claimsOf(student);
+            for (Claim claim : mine) {
+                if (!claim.getItem().getId().equals(item.getId())) {
+                    continue;
+                }
+                if (claim.getStatus() == ClaimStatus.APPROVED || claim.getStatus() == ClaimStatus.COMPLETED) {
+                    hasApproved = true;
+                }
+                if (claim.getStatus() == ClaimStatus.PENDING || claim.getStatus() == ClaimStatus.APPROVED) {
+                    hasActive = true;
+                }
+            }
+        }
+        String blockedReason = blockedReason(item, isAdmin, isReporter, hasActive);
+        model.addAttribute("item", item);
+        model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isReporter", isReporter);
+        model.addAttribute("showContact", isAdmin || isReporter || hasApproved);
+        model.addAttribute("canCancel", isReporter && item.getStatus() == ItemStatus.LOST);
+        model.addAttribute("canClaim", blockedReason == null);
+        model.addAttribute("blockedReason", blockedReason);
+        model.addAttribute("canFindIt", !isAdmin && !isReporter && item.getStatus() == ItemStatus.LOST);
+        if (!model.containsAttribute("claimForm")) {
+            model.addAttribute("claimForm", new ClaimForm());
+        }
+        model.addAttribute("pageTitle", "Item Details");
+    }
+
+    /** Returns why the viewer cannot claim this item, or null if they can. */
+    private String blockedReason(Item item, boolean isAdmin, boolean isReporter, boolean hasActive) {
+        if (!item.isClaimable()) {
+            return item.getStatus() == ItemStatus.LOST
+                    ? "This is a lost report from its owner. Only found items can be claimed."
+                    : "This item is no longer available for claiming.";
+        }
+        if (isAdmin) {
+            return "Administrators review claims but do not submit them.";
+        }
+        if (isReporter) {
+            return "You cannot claim an item you reported yourself.";
+        }
+        if (hasActive) {
+            return "You already have an active claim for this item.";
+        }
+        return null;
+    }
+}

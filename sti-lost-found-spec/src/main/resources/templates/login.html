@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Login page. Shows the demo accounts so the panel can test each role. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Login')}"></head>
+<body class="login-page">
+<main class="login-card">
+    <div class="brand-big">LF</div>
+    <h1>STI College Lost and Found</h1>
+    <p class="muted">Sign in with your school email.</p>
+
+    <!-- Messages after logout or a failed login -->
+    <div class="alert alert-success" th:if="${param.logout}">You have been logged out.</div>
+    <div class="alert alert-error" th:if="${param.error}">Wrong email or password, or the account is inactive.</div>
+
+    <form th:action="@{/login}" method="post" class="form">
+        <label for="username">Email</label>
+        <input id="username" name="username" type="email" required autocomplete="username">
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <!-- Demo accounts for testing -->
+    <section class="demo-box">
+        <h2>Demo accounts</h2>
+        <table class="table">
+            <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+            <tr><td>Administrator</td><td>admin@sti.edu</td><td>Admin123!</td></tr>
+            <tr><td>Student</td><td>student@sti.edu</td><td>Student123!</td></tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

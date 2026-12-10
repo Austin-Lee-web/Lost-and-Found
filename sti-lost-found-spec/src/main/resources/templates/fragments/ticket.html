@@ -1,0 +1,20 @@
+<!-- The "claim ticket" card used everywhere an item is listed.
+     Shows the ticket number, a LOST/FOUND tag, the status stamp, and the main details. -->
+<article th:fragment="ticket(item)" class="ticket">
+    <div class="ticket-top">
+        <span class="ticket-no" th:text="${item.ticketNumber}">LF-00000000</span>
+        <span class="tag"
+              th:classappend="${item.status.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
+              th:text="${item.status.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
+    </div>
+    <h3 th:text="${item.name}">Item name</h3>
+    <p class="ticket-meta">
+        <span th:text="${item.category.label}">Category</span> &middot;
+        <span th:text="${item.location}">Location</span> &middot;
+        <span th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Date</span>
+    </p>
+    <div class="ticket-bottom">
+        <span class="stamp" th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+        <a class="ticket-link" th:href="@{/items/{id}(id=${item.id})}">View details &rarr;</a>
+    </div>
+</article>

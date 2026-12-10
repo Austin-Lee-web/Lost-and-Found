@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- History and Records: the audit log, with a search, a date filter, and checkboxes to delete old lines.
+     User accounts are never deleted from this page. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('History and Records')}"></head>
+<body>
+<div class="layout">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+    <div class="content">
+        <th:block th:replace="~{fragments/topbar :: topbar(${pageTitle})}"></th:block>
+        <main class="page">
+            <th:block th:replace="~{fragments/flash :: flash}"></th:block>
+
+            <div class="page-head">
+                <h1>History and Records</h1>
+                <p>Every important action is logged here. Tick old records and delete them if you no longer need them.</p>
+            </div>
+
+            <!-- Search and date filter -->
+            <form th:action="@{/admin/history}" method="get" class="filters card">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by message, person, or type" class="grow">
+                <label class="small">From <input type="date" name="from" th:value="${from}"></label>
+                <label class="small">To <input type="date" name="to" th:value="${to}"></label>
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a class="btn btn-outline" th:href="@{/admin/history}">Clear</a>
+            </form>
+
+            <!-- The table and the delete box share one form, so the checked lines are sent together -->
+            <form th:action="@{/admin/history/delete}" method="post" class="card confirm">
+                <p class="empty" th:if="${#lists.isEmpty(entries)}">No history records match your search.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(entries)}">
+                    <table class="table">
+                        <thead><tr><th>Delete</th><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+                        <tbody>
+                        <tr th:each="entry : ${entries}">
+                            <td><input type="checkbox" name="selected" th:value="${entry.id}"></td>
+                            <td th:text="${#temporals.format(entry.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                            <td th:text="${entry.actorName}">Name</td>
+                            <td th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(entry.type.name())), '_', ' ')}">Action</td>
+                            <td th:text="${entry.message}">Message</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Confirmation box: pure HTML and CSS -->
+                <div th:unless="${#lists.isEmpty(entries)}" class="delete-row">
+                    <input type="checkbox" id="confirm-delete" class="confirm-toggle">
+                    <label for="confirm-delete" class="btn btn-danger">Delete selected</label>
+                    <div class="confirm-box">
+                        <p>Delete the ticked records? User accounts are not affected.</p>
+                        <button type="submit" class="btn btn-danger">Yes, delete selected</button>
+                        <label for="confirm-delete" class="btn btn-outline">Cancel</label>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

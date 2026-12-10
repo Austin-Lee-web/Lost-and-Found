@@ -62,6 +62,10 @@ public class Item {
     @Column(length = 255)
     private String imagePath;
 
+    // Where a FOUND item is kept now, so the owner knows where to pick it up.
+    @Column(length = 150)
+    private String custodyLocation;
+
     // The user who reported the item. Many items can belong to one user.
     @ManyToOne(optional = false)
     private User reporter;
@@ -278,5 +282,25 @@ public class Item {
      */
     public void restoreStatus(ItemStatus previous) {
         this.status = previous;
+    }
+
+    /** Returns where the found item is kept now (for FOUND items), or null. */
+    public String getCustodyLocation() {
+        return custodyLocation;
+    }
+
+    /**
+     * Sets where the found item is kept now, so the owner knows where to get it.
+     * Required for FOUND items. Input must be at most 150 characters.
+     */
+    public void setCustodyLocation(String custodyLocation) {
+        boolean blank = custodyLocation == null || custodyLocation.isBlank();
+        if (status == ItemStatus.FOUND && blank) {
+            throw new IllegalArgumentException("Please say where the item is now.");
+        }
+        if (!blank && custodyLocation.trim().length() > 150) {
+            throw new IllegalArgumentException("Where the item is now must be 150 characters or fewer.");
+        }
+        this.custodyLocation = blank ? null : custodyLocation.trim();
     }
 }
