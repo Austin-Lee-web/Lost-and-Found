@@ -8,7 +8,6 @@ import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.ItemStatus;
 import com.sti.lostfound.model.ReportType;
 import com.sti.lostfound.model.Role;
-import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
 import com.sti.lostfound.security.CustomUserDetails;
 import com.sti.lostfound.service.ClaimService;

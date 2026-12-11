@@ -7,7 +7,6 @@ import com.sti.lostfound.model.ClaimStatus;
 import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.ItemStatus;
 import com.sti.lostfound.model.Role;
-import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
 import com.sti.lostfound.repository.ClaimRepository;
 import com.sti.lostfound.repository.ItemRepository;
