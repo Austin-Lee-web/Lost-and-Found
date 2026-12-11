@@ -79,8 +79,14 @@
                     <p><strong>Claimant:</strong> <span th:text="${nextClaim.claimant.fullName}">Student</span></p>
                     <div class="claim-body">
                         <div class="claim-text">
-                            <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>
-                            <p><strong>Proof:</strong> <span th:text="${nextClaim.proofDetails}">Proof</span></p>
+                            <div class="claim-field">
+                                <span class="claim-label">Why it is theirs</span>
+                                <p th:text="${nextClaim.ownershipExplanation}">Explanation</p>
+                            </div>
+                            <div class="claim-field">
+                                <span class="claim-label">Proof they can show</span>
+                                <p th:text="${nextClaim.proofDetails}">Proof</p>
+                            </div>
                         </div>
                         <div class="claim-photo-wrap" th:if="${nextClaim.proofPhoto != null}">
                             <!-- Click the photo to enlarge it on this page; click the dark area to close (no JavaScript) -->
