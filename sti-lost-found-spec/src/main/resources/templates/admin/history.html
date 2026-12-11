@@ -54,6 +54,20 @@
                     </div>
                 </div>
             </form>
+
+            <!-- Page links: 1 2 3 ... (plain links, the search and date filter are kept) -->
+            <nav class="pager" th:if="${totalPages > 1}" aria-label="History pages">
+                <a th:if="${currentPage > 1}" class="btn btn-small btn-outline"
+                   th:href="@{/admin/history(page=${currentPage - 1}, keyword=${keyword ?: ''}, from=${from ?: ''}, to=${to ?: ''})}">Previous</a>
+                <th:block th:each="p : ${pageNumbers}">
+                    <a th:class="${p == currentPage} ? 'btn btn-small btn-primary' : 'btn btn-small btn-outline'"
+                       th:href="@{/admin/history(page=${p}, keyword=${keyword ?: ''}, from=${from ?: ''}, to=${to ?: ''})}"
+                       th:text="${p}"
+                       th:attr="aria-current=${p == currentPage} ? 'page' : null">1</a>
+                </th:block>
+                <a th:if="${currentPage < totalPages}" class="btn btn-small btn-outline"
+                   th:href="@{/admin/history(page=${currentPage + 1}, keyword=${keyword ?: ''}, from=${from ?: ''}, to=${to ?: ''})}">Next</a>
+            </nav>
         </main>
     </div>
 </div>

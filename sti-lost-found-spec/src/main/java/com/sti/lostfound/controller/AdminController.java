@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * WHAT THIS FILE DOES:
@@ -83,13 +84,28 @@ public class AdminController {
         return "redirect:/admin/dashboard";
     }
 
-    /** History and Records: the audit log, with a keyword and a date range. */
+    /** How many history lines one page shows. */
+    private static final int HISTORY_PAGE_SIZE = 10;
+
+    /**
+     * History and Records: the audit log, with a keyword and a date range.
+     * The results are split into pages of 10 lines, so the list stays short. Pages are plain links (?page=2).
+     */
     @GetMapping("/history")
     public String history(@RequestParam(required = false) String keyword,
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                          @RequestParam(defaultValue = "1") int page,
                           Model model) {
-        model.addAttribute("entries", activityLog.search(keyword, from, to));
+        var all = activityLog.search(keyword, from, to);          // every matching line, newest first
+        int totalPages = Math.max(1, (all.size() + HISTORY_PAGE_SIZE - 1) / HISTORY_PAGE_SIZE);
+        int current = Math.min(Math.max(page, 1), totalPages);     // keep the page number in range
+        int start = (current - 1) * HISTORY_PAGE_SIZE;
+        int end = Math.min(start + HISTORY_PAGE_SIZE, all.size());
+        model.addAttribute("entries", all.subList(start, end));
+        model.addAttribute("currentPage", current);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("pageNumbers", IntStream.rangeClosed(1, totalPages).boxed().toList());
         model.addAttribute("keyword", keyword);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
