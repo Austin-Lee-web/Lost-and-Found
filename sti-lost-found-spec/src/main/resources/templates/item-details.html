@@ -147,9 +147,14 @@
             </section>
 
             <!-- Someone already found it: other students see this instead of the "I Found This Item" button -->
-            <p class="notice" th:if="${isLostReport and !showFinderTable and !#lists.isEmpty(foundReports)}">
-                This item has already been found and reported. Waiting for the owner to claim it.
-            </p>
+            <div class="notice" th:if="${isLostReport and !showFinderTable and !#lists.isEmpty(foundReports)}">
+                <p>This item has already been found and reported. Waiting for the owner to claim it.</p>
+                <p class="small">Found report:
+                    <span th:each="f, st : ${foundReports}">
+                        <a th:href="@{/items/{id}(id=${f.id})}" th:text="${f.ticketNumber}">LF-00000000</a><span th:unless="${st.last}">, </span>
+                    </span>
+                </p>
+            </div>
         </main>
     </div>
 </div>
