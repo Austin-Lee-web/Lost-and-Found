@@ -67,7 +67,11 @@ public class StudentController {
         List<Claim> myClaims = claimService.claimsOf(student);
         model.addAttribute("reportCount", myReports.size());
         model.addAttribute("claimCount", myClaims.size());
-        model.addAttribute("availableCount", itemService.search(null, null, ItemStatus.FOUND).size());
+        // Count only the found items that Browse Items actually lists (linked found reports are hidden there),
+        // so the number matches what the student sees after clicking the card.
+        model.addAttribute("availableCount", itemService.search(null, null, ItemStatus.FOUND).stream()
+                .filter(i -> i.getMatchedLost() == null)
+                .count());
         model.addAttribute("recentReports", myReports.stream().limit(3).toList());
         model.addAttribute("recentClaims", myClaims.stream().limit(3).toList());
         model.addAttribute("pageTitle", "Dashboard");
