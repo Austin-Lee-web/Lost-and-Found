@@ -98,15 +98,16 @@
                                 <img th:src="@{/claims/{id}/proof(id=${nextClaim.id})}" alt="Proof photo, enlarged">
                             </label>
                         </div>
-                        <p class="small muted" th:if="${nextClaim.proofPhoto == null}">No proof photo was uploaded.</p>
+                        <div class="claim-photo-empty" th:if="${nextClaim.proofPhoto == null}">No proof photo was uploaded.</div>
                     </div>
-                    <div class="form-actions">
-                        <form th:action="@{/admin/claims/{id}/approve(id=${nextClaim.id})}" method="post" class="inline">
+                    <div class="claim-actions">
+                        <form th:action="@{/admin/claims/{id}/approve(id=${nextClaim.id})}" method="post" class="approve-form">
                             <button type="submit" class="btn btn-primary">Approve</button>
                         </form>
-                        <form th:action="@{/admin/claims/{id}/reject(id=${nextClaim.id})}" method="post" class="inline">
-                            <textarea name="reason" required maxlength="300" rows="3" placeholder="Reason for rejecting (up to 300 characters)"></textarea>
-                            <button type="submit" class="btn btn-danger">Reject</button>
+                        <form th:action="@{/admin/claims/{id}/reject(id=${nextClaim.id})}" method="post" class="reject-form">
+                            <label class="claim-label" for="reject-reason">Or reject with a reason</label>
+                            <textarea id="reject-reason" name="reason" required maxlength="300" rows="3" placeholder="Write the reason the student will see (up to 300 characters)"></textarea>
+                            <div><button type="submit" class="btn btn-danger">Reject</button></div>
                         </form>
                     </div>
                 </div>
