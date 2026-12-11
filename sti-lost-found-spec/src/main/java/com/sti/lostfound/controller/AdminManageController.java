@@ -1,6 +1,8 @@
 package com.sti.lostfound.controller;
 
 import com.sti.lostfound.dto.UserForm;
+import com.sti.lostfound.model.Claim;
+import com.sti.lostfound.model.ClaimStatus;
 import com.sti.lostfound.model.ItemStatus;
 import com.sti.lostfound.model.Role;
 import com.sti.lostfound.security.CustomUserDetails;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -172,7 +175,19 @@ public class AdminManageController {
     private void loadManage(String tab, Model model) {
         model.addAttribute("tab", tab);
         model.addAttribute("items", itemService.search(null, null, null));
-        model.addAttribute("claims", claimService.findAll());
+        List<Claim> claims = claimService.findAll();   // newest first
+        // The waiting line: PENDING claims, oldest first (FIFO). The first one is the "next in line".
+        List<Claim> queue = claims.stream()
+                .filter(c -> c.getStatus() == ClaimStatus.PENDING)
+                .sorted(Comparator.comparing(Claim::getSubmittedAt))
+                .toList();
+        // Claims already decided (approved, completed, or rejected), newest first.
+        List<Claim> reviewed = claims.stream()
+                .filter(c -> c.getStatus() != ClaimStatus.PENDING)
+                .toList();
+        model.addAttribute("nextClaim", claimService.nextClaimToReview().orElse(null));   // DSA: Queue head
+        model.addAttribute("queue", queue);
+        model.addAttribute("reviewed", reviewed);
         model.addAttribute("users", userService.findAll());
         model.addAttribute("manualStatuses", MANUAL_STATUSES);
         model.addAttribute("roles", Role.values());

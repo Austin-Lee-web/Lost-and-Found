@@ -67,48 +67,77 @@
             </section>
 
             <!-- ===== CLAIMS TAB ===== -->
-            <section class="card" th:if="${tab == 'claims'}">
-                <h2>All claims</h2>
-                <p class="empty" th:if="${#lists.isEmpty(claims)}">No claims yet.</p>
-                <div class="table-wrap" th:unless="${#lists.isEmpty(claims)}">
-                    <table class="table">
-                        <thead><tr><th>#</th><th>Item</th><th>Claimant</th><th>Explanation</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead>
-                        <tbody>
-                        <tr th:each="claim : ${claims}">
-                            <td th:text="${claim.id}">1</td>
-                            <td th:text="${claim.item.name}">Item</td>
-                            <td th:text="${claim.claimant.fullName}">Student</td>
-                            <td th:text="${claim.ownershipExplanation}">Explanation</td>
-                            <td>
-                                <span th:text="${claim.proofDetails}">Proof</span>
-                                <div class="small"><a th:if="${claim.proofPhoto != null}" th:href="@{/claims/{id}/proof(id=${claim.id})}">View photo</a></div>
-                            </td>
-                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
-                                      th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span>
-                                <div class="small muted" th:if="${claim.decisionNote != null}" th:text="${claim.decisionNote}">Note</div>
-                            </td>
-                            <td>
-                                <!-- Pending: approve, or reject with a reason -->
-                                <div th:if="${claim.status.name() == 'PENDING'}">
-                                    <form th:action="@{/admin/claims/{id}/approve(id=${claim.id})}" method="post" class="inline">
-                                        <button type="submit" class="btn btn-small btn-primary">Approve</button>
-                                    </form>
-                                    <form th:action="@{/admin/claims/{id}/reject(id=${claim.id})}" method="post" class="stack">
-                                        <input type="text" name="reason" required maxlength="300" placeholder="Reason for rejecting">
-                                        <button type="submit" class="btn btn-small btn-danger">Reject</button>
-                                    </form>
-                                </div>
-                                <!-- Approved: mark as handed over -->
-                                <form th:if="${claim.status.name() == 'APPROVED'}"
-                                      th:action="@{/admin/claims/{id}/complete(id=${claim.id})}" method="post" class="inline">
-                                    <input type="text" name="pickupCode" required maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
-                                    <button type="submit" class="btn btn-small btn-primary">Mark as handed over</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+            <section th:if="${tab == 'claims'}">
+                <!-- BIG BOX: the next claim in line. Only this one is decided, so the queue is handled in order. -->
+                <div class="card next-claim" th:if="${nextClaim != null}">
+                    <p class="small muted">Next in line (first come, first served). Review this one first.</p>
+                    <h2>Claim #<span th:text="${nextClaim.id}">1</span>: <span th:text="${nextClaim.item.name}">Item</span></h2>
+                    <p><strong>Claimant:</strong> <span th:text="${nextClaim.claimant.fullName}">Student</span></p>
+                    <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>
+                    <p>
+                        <strong>Proof:</strong> <span th:text="${nextClaim.proofDetails}">Proof</span>
+                        <a th:if="${nextClaim.proofPhoto != null}" th:href="@{/claims/{id}/proof(id=${nextClaim.id})}">View photo</a>
+                    </p>
+                    <div class="form-actions">
+                        <form th:action="@{/admin/claims/{id}/approve(id=${nextClaim.id})}" method="post" class="inline">
+                            <button type="submit" class="btn btn-primary">Approve</button>
+                        </form>
+                        <form th:action="@{/admin/claims/{id}/reject(id=${nextClaim.id})}" method="post" class="inline">
+                            <input type="text" name="reason" required maxlength="300" placeholder="Reason for rejecting">
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                        </form>
+                    </div>
                 </div>
+                <p class="card empty" th:if="${nextClaim == null}">No pending claims. The waiting line is empty.</p>
+
+                <!-- The full waiting line, oldest first (position 1 is the next claim) -->
+                <section class="card">
+                    <h2>Waiting line</h2>
+                    <p class="empty" th:if="${#lists.isEmpty(queue)}">No one is waiting.</p>
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(queue)}">
+                        <table class="table">
+                            <thead><tr><th>Position</th><th>Claim</th><th>Item</th><th>Claimant</th><th>Submitted</th></tr></thead>
+                            <tbody>
+                            <tr th:each="claim, st : ${queue}">
+                                <td th:text="${st.count}">1</td>
+                                <td th:text="'#' + ${claim.id}">#1</td>
+                                <td th:text="${claim.item.name}">Item</td>
+                                <td th:text="${claim.claimant.fullName}">Student</td>
+                                <td th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Claims already decided -->
+                <section class="card" th:if="${!#lists.isEmpty(reviewed)}">
+                    <h2>Reviewed claims</h2>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Claim</th><th>Item</th><th>Claimant</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                            <tr th:each="claim : ${reviewed}">
+                                <td th:text="'#' + ${claim.id}">#1</td>
+                                <td th:text="${claim.item.name}">Item</td>
+                                <td th:text="${claim.claimant.fullName}">Student</td>
+                                <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
+                                          th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Approved</span>
+                                    <div class="small muted" th:if="${claim.decisionNote != null}" th:text="${claim.decisionNote}">Note</div>
+                                </td>
+                                <td>
+                                    <!-- Approved: mark as handed over -->
+                                    <form th:if="${claim.status.name() == 'APPROVED'}"
+                                          th:action="@{/admin/claims/{id}/complete(id=${claim.id})}" method="post" class="inline">
+                                        <input type="text" name="pickupCode" required maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
+                                        <button type="submit" class="btn btn-small btn-primary">Mark as handed over</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </section>
 
             <!-- ===== USERS TAB ===== -->

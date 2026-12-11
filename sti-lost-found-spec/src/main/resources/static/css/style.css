@@ -116,6 +116,9 @@ a { color: var(--blue); }
 .btn-ghost:hover { background: rgba(255,255,255,0.12); }
 .btn-danger { background: var(--red); border-color: var(--red); color: var(--white); }
 .btn-danger:hover { background: #8f1d17; border-color: #8f1d17; }
+/* Manage > Claims: the big box for the next claim in line (the queue head) */
+.next-claim { border-left: 8px solid #f0b400; }
+.next-claim h2 { margin: 0.3rem 0 0.6rem; }
 /* Browse cards: one strip shows Lost, Found, Claimed for a lost item with a found report */
 /* Plain text steps with a small dot, so they do not look like buttons. Each step is a status, not an action. */
 .journey { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; width: 100%; margin-bottom: 0.4rem; font-size: 0.82rem; }
