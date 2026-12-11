@@ -360,3 +360,6 @@ input:focus, select:focus, textarea:focus {
     .big-buttons, .big-buttons.three, .two-col, .detail-layout, .form-grid { grid-template-columns: 1fr; }
     .details { grid-template-columns: 1fr; }
 }
+
+/* Rules card: justify the text so both edges line up and it reads neatly. */
+.rules ol li, .rules p { text-align: justify; }
