@@ -35,6 +35,14 @@
                 <button type="submit" class="btn btn-primary">Search</button>
             </form>
 
+            <!-- Legend: explains the colors of the Lost, Found, Claimed strip on each card -->
+            <div class="journey legend" th:unless="${#lists.isEmpty(items)}" aria-label="Legend for the status strip">
+                <span>Status:</span>
+                <span class="step step-done">Done</span>
+                <span class="step step-current">Current step</span>
+                <span class="step step-todo">Not yet</span>
+            </div>
+
             <!-- Item cards -->
             <p class="empty" th:if="${#lists.isEmpty(items)}">No items yet. Items that students report will appear here.</p>
             <div class="ticket-grid" th:unless="${#lists.isEmpty(items)}">
