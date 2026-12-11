@@ -71,6 +71,10 @@
                 <!-- BIG BOX: the next claim in line. Only this one is decided, so the queue is handled in order. -->
                 <div class="card next-claim" th:if="${nextClaim != null}">
                     <p class="small muted">Next in line (first come, first served). Review this one first.</p>
+                    <p class="notice" th:if="${nextClaim.secretMarkMismatch}">
+                        <strong>Warning: the secret mark did NOT match.</strong>
+                        Verify the owner in person (school ID and proof) before approving.
+                    </p>
                     <h2>Claim #<span th:text="${nextClaim.id}">1</span>: <span th:text="${nextClaim.item.name}">Item</span></h2>
                     <p><strong>Claimant:</strong> <span th:text="${nextClaim.claimant.fullName}">Student</span></p>
                     <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>

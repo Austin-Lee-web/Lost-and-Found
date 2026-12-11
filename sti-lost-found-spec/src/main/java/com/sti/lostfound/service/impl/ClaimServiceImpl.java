@@ -85,17 +85,20 @@ public class ClaimServiceImpl implements ClaimService {
         if (item.getMatchedLost() != null && !item.getMatchedLost().isReportedBy(claimant)) {
             throw new IllegalStateException("This found item belongs to a lost report. Only the owner of that lost report can claim it.");
         }
-        // Secret mark: the claimant must know the hidden detail the finder recorded.
-        if (item.hasSecretMark()
-                && (secretMarkAnswer == null || !passwordEncoder.matches(secretMarkAnswer.trim(), item.getSecretMarkHash()))) {
-            throw new IllegalArgumentException("The secret mark does not match. Only the real owner knows it.");
-        }
+        // Secret mark: a wrong answer does not block the claim. It is flagged, and the admin must
+        // verify the owner in person (school ID and proof) before approving.
+        boolean markMismatch = item.hasSecretMark()
+                && (secretMarkAnswer == null || !passwordEncoder.matches(secretMarkAnswer.trim(), item.getSecretMarkHash()));
         Claim claim = new Claim(item, claimant, ownershipExplanation, proofDetails);
         claim.attachProofPhoto(proofPhoto);      // private proof photo, may be null
+        if (markMismatch) {
+            claim.flagSecretMarkMismatch();
+        }
         Claim saved = claimRepository.save(claim);
         data.enqueueClaim(saved);                 // DSA: Queue - added to the back of the line
         activityLog.log(ActivityType.CLAIM_SUBMITTED,
-                "Claim #" + saved.getId() + " submitted for " + item.getTicketNumber(), claimant);
+                "Claim #" + saved.getId() + " submitted for " + item.getTicketNumber()
+                        + (markMismatch ? " (secret mark did not match)" : ""), claimant);
         return saved;
     }
 

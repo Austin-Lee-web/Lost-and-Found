@@ -69,8 +69,22 @@ public class Claim {
     @Column(length = 6)
     private String pickupCode;
 
+    // True when the claimant's secret mark did not match. The claim is still sent, but the admin must
+    // verify the owner in person before approving. Nullable so existing rows stay valid.
+    private Boolean secretMarkMismatch;
+
     /** No-argument constructor required by JPA. */
     protected Claim() {
+    }
+
+    /** Marks the claim when the secret mark did not match. The admin then checks the owner in person. */
+    public void flagSecretMarkMismatch() {
+        this.secretMarkMismatch = true;
+    }
+
+    /** True when the secret mark did not match (shown to the admin as a warning). */
+    public boolean isSecretMarkMismatch() {
+        return Boolean.TRUE.equals(secretMarkMismatch);
     }
 
     /**
