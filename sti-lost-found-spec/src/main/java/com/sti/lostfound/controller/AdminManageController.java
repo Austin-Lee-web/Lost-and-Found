@@ -85,6 +85,11 @@ public class AdminManageController {
         return "redirect:/admin/manage?tab=items";
     }
 
+    // CONNECTION FLOW:
+    // Manage page, "Approve" button -> AdminManageController.approve (this method)
+    //   -> ClaimServiceImpl.approveClaim: Claim.approve() and Item.changeStatus(CLAIMED) check the
+    //      state machines, rival claims are rejected, the claim is removed from the Queue
+    //      (PendingClaimQueue.remove), and an undo step is pushed on the Stack (recordAction).
     /** Approves a claim. The item becomes CLAIMED and the other pending claims are rejected. */
     @PostMapping("/claims/{id}/approve")
     public String approve(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails principal,

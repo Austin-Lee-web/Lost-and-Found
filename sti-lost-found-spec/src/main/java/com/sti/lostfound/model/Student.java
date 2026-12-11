@@ -6,8 +6,19 @@ import jakarta.persistence.Entity;
 
 import java.util.List;
 
+// OOP CONCEPT: INHERITANCE
+// WHERE: Student.java (this class), and User.java (the parent)
+// CONNECTION: "public class Student extends User". Student gets the name, email, and password
+// checks from User, and the constructor calls super(...) to run them.
+// EXPLANATION: We do not repeat the same code for students and admins. Only the things that
+// are different (student number, menu, dashboard) are written here.
+//
+// OOP CONCEPT: OVERRIDING AND POLYMORPHISM (one demonstration)
+// WHERE: getRole(), getDashboardUrl(), getMenuLinks() in this file and in Admin.java
+// EXPLANATION: User declares these methods as abstract, and Student replaces them with its own
+// version (overriding). Because of that, the same call gives a different answer for each user.
+// We count these as one demonstration, not two.
 /**
- * OOP: Inheritance - Student extends User.
  * A student reports items, browses items, claims found items, and tracks their own activity.
  */
 @Entity

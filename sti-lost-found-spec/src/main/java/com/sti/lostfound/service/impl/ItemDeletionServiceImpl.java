@@ -42,6 +42,11 @@ public class ItemDeletionServiceImpl implements ItemDeletionService {
         this.activityLog = activityLog;
     }
 
+    // CONNECTION FLOW:
+    // Called by ItemServiceImpl.deleteItem() (admin delete) and ItemServiceImpl.cancelLostReport()
+    // (owner cancel), and by ClaimServiceImpl.completeClaim() (auto-delete after handover).
+    // Each removeOne() call changes the database first, then the in-memory structures (ArrayList,
+    // HashMap, Queue, Stack) through DataStructureManager.
     /** Deletes the linked FOUND reports first when the item is a LOST report, then the item itself. */
     @Override
     @Transactional

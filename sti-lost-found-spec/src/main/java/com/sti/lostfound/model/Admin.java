@@ -37,7 +37,7 @@ public class Admin extends User {
         return "/admin/dashboard";
     }
 
-    /** OOP: Polymorphism - the admin menu, with 3 links (limit is 5). */
+    /** OOP: Polymorphism - the admin menu, with 4 links (limit is 5). */
     @Override
     public List<MenuLink> getMenuLinks() {
         return List.of(

@@ -19,6 +19,12 @@ import java.util.List;
  * The table stores both kinds of user; the "user_type" column tells them apart
  * (JPA single-table inheritance).
  */
+// OOP CONCEPT: ABSTRACTION
+// WHERE: User.java (abstract class), and ClaimService.java / ItemService.java (interfaces)
+// CONNECTION: Student and Admin extend User. Controllers talk to the service interfaces,
+// not to the implementation classes.
+// EXPLANATION: We only say WHAT a user or a service can do. The detail (how the claim is
+// saved, how the role is checked) is hidden inside the class that does the work.
 @Entity
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)

@@ -66,6 +66,13 @@ public class ItemController {
         return "item-details";
     }
 
+    // CONNECTION FLOW:
+    // Item Details page (claim form) -> ItemController.submitClaim (this method)
+    //   -> ClaimService.submitClaim (interface, OOP abstraction)
+    //   -> ClaimServiceImpl.submitClaim (checks duplicates, lost owner, secret mark)
+    //   -> ClaimRepository.save (database)
+    //   -> DataStructureManager.enqueueClaim -> PendingClaimQueue (Queue, added to the back)
+    // The controller only passes the request on. It does not hold any rules itself.
     /**
      * A student submits a claim from the form on the Item Details page.
      * If a field is empty, the same page comes back with the messages next to the fields.

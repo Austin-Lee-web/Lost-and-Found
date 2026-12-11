@@ -55,6 +55,11 @@ public class ItemRecordList {
         return List.copyOf(items);
     }
 
+    // OOP CONCEPT: METHOD OVERLOADING
+    // WHERE: ItemRecordList.java, the two methods named search()
+    // CONNECTION: ItemServiceImpl.search() and DataStructureManager.searchItems() have the same two versions.
+    // EXPLANATION: Both methods have the same name but different parameters. The short one calls
+    // the long one with null filters, so the search loop is written only once.
     /**
      * OOP: Method overloading - search with a keyword only.
      * Input: a keyword (may be null or blank to match everything). Result: matching items.

@@ -175,6 +175,11 @@ public class Item {
         return status;
     }
 
+    // OOP CONCEPT: ENCAPSULATION
+    // WHERE: Item.java, the private field "status" and the method changeStatus()
+    // CONNECTION: ClaimServiceImpl.approveClaim() calls item.changeStatus(ItemStatus.CLAIMED).
+    // EXPLANATION: I used a private status field to protect the item's information. Nobody
+    // can set it directly, so changeStatus() checks with ItemStatus.canTransitionTo() first.
     /**
      * Moves the item to a new status, but only if ItemStatus allows it.
      * Throws InvalidStatusTransitionException if the move is not allowed.

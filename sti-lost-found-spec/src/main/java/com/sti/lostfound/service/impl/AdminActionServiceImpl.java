@@ -34,9 +34,13 @@ public class AdminActionServiceImpl implements AdminActionService {
         return data.recentActions(limit);
     }
 
+    // CONNECTION FLOW:
+    // Called by AdminController (POST /admin/undo). It takes the newest action from the Stack
+    // (DataStructureManager -> RecentActionStack.pop), then runs the undo code that was saved with it.
+    // The database changes made by the undo code run inside this @Transactional method.
+    // The Stack pop happens in memory, so it is NOT rolled back if the database step fails.
     /**
      * Pops the newest action off the Stack and runs its undo code.
-     * It runs in one transaction, so the database is not left half-undone if something fails.
      * Throws IllegalStateException if the stack is empty.
      */
     @Override
