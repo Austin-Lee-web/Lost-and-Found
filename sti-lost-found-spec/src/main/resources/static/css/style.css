@@ -117,11 +117,15 @@ a { color: var(--blue); }
 .btn-danger { background: var(--red); border-color: var(--red); color: var(--white); }
 .btn-danger:hover { background: #8f1d17; border-color: #8f1d17; }
 /* Browse cards: one strip shows Lost, Found, Claimed for a lost item with a found report */
-.journey { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
-.journey .step { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 8px; }
-.step-done { background: #eaf1fa; color: var(--blue); }
-.step-current { background: var(--blue); color: var(--white); font-weight: 600; }
-.step-todo { color: var(--muted); border: 1px dashed #c9d3e0; }
+/* Plain text steps with a small dot, so they do not look like buttons. Each step is a status, not an action. */
+.journey { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; width: 100%; margin-bottom: 0.4rem; font-size: 0.82rem; }
+.journey .step { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.journey .step::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; }
+.step-done { color: var(--blue); }
+.step-done::before { background: var(--blue); border-color: var(--blue); }
+.step-current { color: var(--dark-blue, #0a4a8e); font-weight: 600; }
+.step-current::before { background: #f0b400; border-color: #f0b400; }
+.step-todo { color: var(--muted); }
 /* Report an Item: the two buttons that switch between the LOST and FOUND questions */
 .report-switch { display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .btn-small { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
@@ -257,8 +261,8 @@ input:focus, select:focus, textarea:focus {
 .ticket-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
 .ticket-no { font-family: Consolas, monospace; font-size: 0.9rem; color: var(--muted); }
 .ticket-meta { color: var(--muted); font-size: 0.92rem; margin: 0.3rem 0 0.7rem; }
-.ticket-bottom { display: flex; justify-content: space-between; align-items: center; }
-.ticket-link { font-weight: 600; }
+.ticket-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.ticket-link { font-weight: 600; white-space: nowrap; }
 .stamp {
     border: 2px solid currentColor; background: transparent; text-transform: uppercase;
     letter-spacing: 0.05em; color: var(--dark-blue); transform: rotate(-3deg);
