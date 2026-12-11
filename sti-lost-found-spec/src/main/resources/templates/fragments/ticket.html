@@ -1,6 +1,8 @@
 <!-- The "claim ticket" card used everywhere an item is listed.
-     Shows the ticket number, a LOST/FOUND tag, the status stamp, and the main details. -->
-<article th:fragment="ticket(item)" class="ticket">
+     Shows the ticket number, a LOST/FOUND tag, the details, and the status.
+     For a LOST item that has a linked found report, the status is one strip: Lost, Found, Claimed.
+     found is the linked found report, or null when there is none. -->
+<article th:fragment="ticket(item, found)" class="ticket">
     <div class="ticket-top">
         <span class="ticket-no" th:text="${item.ticketNumber}">LF-00000000</span>
         <span class="tag"
@@ -14,7 +16,17 @@
         <span th:text="${#temporals.format(item.occurredDate, 'dd MMM yyyy')}">Date</span>
     </p>
     <div class="ticket-bottom">
-        <span class="stamp" th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
+        <!-- Lost item with a found report: one strip shows the whole journey -->
+        <div class="journey" th:if="${found != null}" aria-label="Report progress">
+            <span class="step step-done">1. Lost</span>
+            <span class="step"
+                  th:classappend="${found.status.name() == 'CLAIMED'} ? 'step-done' : 'step-current'">2. Found</span>
+            <span class="step"
+                  th:classappend="${found.status.name() == 'CLAIMED'} ? 'step-current' : 'step-todo'">3. Claimed</span>
+        </div>
+        <!-- Everything else: the plain status stamp -->
+        <span class="stamp" th:if="${found == null}"
+              th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
         <a class="ticket-link" th:href="@{/items/{id}(id=${item.id})}">View details &rarr;</a>
     </div>
 </article>

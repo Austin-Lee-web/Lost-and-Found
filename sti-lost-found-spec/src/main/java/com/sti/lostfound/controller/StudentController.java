@@ -23,7 +23,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * WHAT THIS FILE DOES:
@@ -146,10 +148,21 @@ public class StudentController {
                 : itemService.search(keyword, category, status);
         // Linked found reports appear inside their lost report, and CLOSED items are never listed:
         // a closed item is finished and should not be offered to other students.
-        model.addAttribute("items", items.stream()
+        List<Item> visible = items.stream()
                 .filter(i -> i.getMatchedLost() == null)
                 .filter(i -> i.getStatus() != ItemStatus.CLOSED)
-                .toList());
+                .toList();
+        // One card per item: for each LOST card, look up its linked found report (if any) so the
+        // card can show the whole journey in one strip: Lost, then Found, then Claimed.
+        Map<Long, Item> foundByLost = new HashMap<>();
+        for (Item lost : visible) {
+            if (lost.isLostReport()) {
+                itemService.foundReportsOf(lost).stream().findFirst()
+                        .ifPresent(found -> foundByLost.put(lost.getId(), found));
+            }
+        }
+        model.addAttribute("items", visible);
+        model.addAttribute("foundByLost", foundByLost);
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("status", status);

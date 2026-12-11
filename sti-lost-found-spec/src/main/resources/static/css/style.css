@@ -116,6 +116,12 @@ a { color: var(--blue); }
 .btn-ghost:hover { background: rgba(255,255,255,0.12); }
 .btn-danger { background: var(--red); border-color: var(--red); color: var(--white); }
 .btn-danger:hover { background: #8f1d17; border-color: #8f1d17; }
+/* Browse cards: one strip shows Lost, Found, Claimed for a lost item with a found report */
+.journey { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+.journey .step { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 8px; }
+.step-done { background: #eaf1fa; color: var(--blue); }
+.step-current { background: var(--blue); color: var(--white); font-weight: 600; }
+.step-todo { color: var(--muted); border: 1px dashed #c9d3e0; }
 /* Report an Item: the two buttons that switch between the LOST and FOUND questions */
 .report-switch { display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .btn-small { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
