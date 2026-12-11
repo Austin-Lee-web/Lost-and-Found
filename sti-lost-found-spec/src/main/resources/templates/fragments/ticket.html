@@ -9,7 +9,8 @@
               th:classappend="${item.reportType.name() == 'LOST'} ? 'tag-lost' : 'tag-found'"
               th:text="${item.reportType.name() == 'LOST'} ? 'LOST' : 'FOUND'">LOST</span>
     </div>
-    <h3 th:text="${item.name}">Item name</h3>
+    <!-- The whole card opens the details page: the stretched link below covers the card -->
+    <h3><a class="ticket-open" th:href="@{/items/{id}(id=${item.id})}" th:text="${item.name}">Item name</a></h3>
     <p class="ticket-meta">
         <span th:text="${item.category.label}">Category</span> &middot;
         <span th:text="${item.location}">Location</span> &middot;
@@ -27,6 +28,5 @@
         <!-- Everything else: the plain status stamp -->
         <span class="stamp" th:if="${found == null}"
               th:text="${#strings.capitalize(#strings.toLowerCase(item.status.name()))}">Lost</span>
-        <a class="ticket-link" th:href="@{/items/{id}(id=${item.id})}">View details &rarr;</a>
     </div>
 </article>

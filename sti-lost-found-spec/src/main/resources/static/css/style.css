@@ -258,6 +258,11 @@ input:focus, select:focus, textarea:focus {
     content: ""; position: absolute; right: -10px; top: 50%;
     width: 20px; height: 20px; background: var(--gray); border-radius: 50%;
 }
+/* Stretched link: the item name link covers the whole card, so clicking anywhere opens the details.
+   The strip and tags sit above it with pointer events off, so they never block the click. */
+.ticket-open { color: inherit; text-decoration: none; }
+.ticket-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.ticket:hover { box-shadow: 0 4px 14px rgba(0, 51, 102, 0.12); }
 .ticket-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
 .ticket-no { font-family: Consolas, monospace; font-size: 0.9rem; color: var(--muted); }
 .ticket-meta { color: var(--muted); font-size: 0.92rem; margin: 0.3rem 0 0.7rem; }
