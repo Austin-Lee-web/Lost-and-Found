@@ -122,7 +122,10 @@ a { color: var(--blue); }
 .pager { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
 .next-claim h2 { margin: 0.3rem 0 0.6rem; }
 /* Claim details: explanation on the left, proof photo on the right, in one box */
-.claim-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 1.25rem; align-items: start; }
+.claim-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: 2rem; align-items: start; margin-top: 0.4rem; }
+.claim-text { font-size: 1.08rem; line-height: 1.7; }
+.claim-text p { margin: 0 0 1rem; }
+.claim-photo-wrap { width: 100%; }
 .claim-photo { display: block; cursor: zoom-in; }
 .claim-photo img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #dbe3ef; background: #fff; }
 /* Enlarge in place: the hidden checkbox switches the full-size overlay on (pure CSS) */
