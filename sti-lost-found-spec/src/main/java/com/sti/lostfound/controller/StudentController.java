@@ -88,7 +88,8 @@ public class StudentController {
             form.setName(lost.getName());
             form.setCategory(lost.getCategory());
             form.setIdentifyingFeatures(lost.getIdentifyingFeatures());
-            form.setContactInfo(lost.getContactInfo());
+            // The finder's own contact is NOT copied from the lost report: the owner's contact
+            // must not be shown as the finder's, and the finder must be reachable by the owner.
             form.setLostItemId(lost.getId());   // the found report is linked to this LOST report
             model.addAttribute("fromItem", lost);
         } else {

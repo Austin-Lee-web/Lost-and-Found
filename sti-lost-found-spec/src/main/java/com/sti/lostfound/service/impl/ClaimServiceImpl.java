@@ -81,6 +81,11 @@ public class ClaimServiceImpl implements ClaimService {
         if (claimRepository.existsByItemAndClaimantAndStatusIn(item, claimant, BLOCKING_STATUSES)) {
             throw new IllegalStateException("You have already claimed this item.");
         }
+        // Server-side check (the page hides the button too): a found report linked to a lost
+        // report can only be claimed by the student who lost the item.
+        if (item.getMatchedLost() != null && !item.getMatchedLost().isReportedBy(claimant)) {
+            throw new IllegalStateException("This found item belongs to a lost report. Only the owner of that lost report can claim it.");
+        }
         // Secret mark: the claimant must know the hidden detail the finder recorded.
         if (item.hasSecretMark()
                 && (secretMarkAnswer == null || !passwordEncoder.matches(secretMarkAnswer.trim(), item.getSecretMarkHash()))) {

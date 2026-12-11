@@ -139,7 +139,9 @@ public class ItemController {
                 }
             }
         }
-        String blockedReason = blockedReason(item, isAdmin, isReporter, hasActive);
+        // A found report linked to a lost report can only be claimed by the owner of that lost report.
+        boolean isLostOwner = item.getMatchedLost() != null && item.getMatchedLost().isReportedBy(viewer);
+        String blockedReason = blockedReason(item, isAdmin, isReporter, isLostOwner, hasActive);
         model.addAttribute("item", item);
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("isReporter", isReporter);
@@ -172,7 +174,7 @@ public class ItemController {
     }
 
     /** Returns why the viewer cannot claim this item, or null if they can. */
-    private String blockedReason(Item item, boolean isAdmin, boolean isReporter, boolean hasActive) {
+    private String blockedReason(Item item, boolean isAdmin, boolean isReporter, boolean isLostOwner, boolean hasActive) {
         if (!item.isClaimable()) {
             return item.getStatus() == ItemStatus.LOST
                     ? "This is a lost report from its owner. Only found items can be claimed."
@@ -183,6 +185,10 @@ public class ItemController {
         }
         if (isReporter) {
             return "You cannot claim an item you reported yourself.";
+        }
+        // Real-life rule: the item goes back to the person who lost it, not to whoever asks first.
+        if (item.getMatchedLost() != null && !isLostOwner) {
+            return "This found item belongs to a lost report. Only the owner of that lost report can claim it.";
         }
         if (hasActive) {
             return "You already have an active claim for this item.";
