@@ -76,7 +76,8 @@
                     <!-- Claim form: shown only when the item can be claimed by this user -->
                     <div class="claim-box" th:if="${canClaim}">
                         <h2>Claim this item</h2>
-                        <p class="muted">Tell the admin why this item is yours. Claims are reviewed first come, first served.</p>
+                        <p class="muted" th:if="${matchedLost == null}">Tell the admin why this item is yours. Claims are reviewed first come, first served.</p>
+                        <p class="muted" th:if="${matchedLost != null}">You are the owner of the lost report <strong th:text="${matchedLost.ticketNumber}">LF</strong>, so this found item is yours to claim. Tell the admin why it belongs to you.</p>
                         <form th:action="@{/items/{id}/claim(id=${item.id})}" th:object="${claimForm}" method="post" class="form" enctype="multipart/form-data">
                             <label for="ownershipExplanation">Why does this item belong to you? *</label>
                             <textarea id="ownershipExplanation" th:field="*{ownershipExplanation}" rows="3" maxlength="500"></textarea>
