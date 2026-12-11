@@ -24,10 +24,11 @@
 
             <!-- Summary numbers -->
             <section class="stats">
-                <div class="stat"><span class="stat-label">Pending claims</span><strong th:text="${pendingCount}">0</strong></div>
-                <div class="stat"><span class="stat-label">Lost items</span><strong th:text="${lostCount}">0</strong></div>
-                <div class="stat"><span class="stat-label">Found items</span><strong th:text="${foundCount}">0</strong></div>
-                <div class="stat"><span class="stat-label">User accounts</span><strong th:text="${userCount}">0</strong></div>
+                <!-- Each card is a link to the page where that number is handled -->
+                <a class="stat" th:href="@{/admin/manage(tab='claims')}"><span class="stat-label">Pending claims</span><strong th:text="${pendingCount}">0</strong></a>
+                <a class="stat" th:href="@{/admin/manage(tab='items')}"><span class="stat-label">Lost items</span><strong th:text="${lostCount}">0</strong></a>
+                <a class="stat" th:href="@{/admin/manage(tab='items')}"><span class="stat-label">Found items</span><strong th:text="${foundCount}">0</strong></a>
+                <a class="stat" th:href="@{/admin/manage(tab='users')}"><span class="stat-label">User accounts</span><strong th:text="${userCount}">0</strong></a>
             </section>
 
             <div class="two-col">
