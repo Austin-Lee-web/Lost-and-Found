@@ -105,9 +105,9 @@
                             <button type="submit" class="btn btn-primary">Approve</button>
                         </form>
                         <form th:action="@{/admin/claims/{id}/reject(id=${nextClaim.id})}" method="post" class="reject-form">
-                            <label class="claim-label" for="reject-reason">Or reject with a reason</label>
-                            <textarea id="reject-reason" name="reason" required maxlength="300" rows="3" placeholder="Write the reason the student will see (up to 300 characters)"></textarea>
-                            <div><button type="submit" class="btn btn-danger">Reject</button></div>
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                            <textarea name="reason" required maxlength="300" rows="3" aria-label="Reason for rejecting"
+                                      placeholder="Write the reason the student will see (up to 300 characters)"></textarea>
                         </form>
                     </div>
                 </div>
