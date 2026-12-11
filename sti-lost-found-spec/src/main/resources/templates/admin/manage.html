@@ -77,11 +77,18 @@
                     </p>
                     <h2>Claim #<span th:text="${nextClaim.id}">1</span>: <span th:text="${nextClaim.item.name}">Item</span></h2>
                     <p><strong>Claimant:</strong> <span th:text="${nextClaim.claimant.fullName}">Student</span></p>
-                    <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>
-                    <p>
-                        <strong>Proof:</strong> <span th:text="${nextClaim.proofDetails}">Proof</span>
-                        <a th:if="${nextClaim.proofPhoto != null}" th:href="@{/claims/{id}/proof(id=${nextClaim.id})}">View photo</a>
-                    </p>
+                    <div class="claim-body">
+                        <div class="claim-text">
+                            <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>
+                            <p><strong>Proof:</strong> <span th:text="${nextClaim.proofDetails}">Proof</span></p>
+                        </div>
+                        <a th:if="${nextClaim.proofPhoto != null}" class="claim-photo"
+                           th:href="@{/claims/{id}/proof(id=${nextClaim.id})}" target="_blank" title="Open the photo in a new tab">
+                            <img th:src="@{/claims/{id}/proof(id=${nextClaim.id})}" alt="Proof photo from the claimant">
+                            <span class="small muted">Proof photo (click to enlarge)</span>
+                        </a>
+                        <p class="small muted" th:if="${nextClaim.proofPhoto == null}">No proof photo was uploaded.</p>
+                    </div>
                     <div class="form-actions">
                         <form th:action="@{/admin/claims/{id}/approve(id=${nextClaim.id})}" method="post" class="inline">
                             <button type="submit" class="btn btn-primary">Approve</button>
