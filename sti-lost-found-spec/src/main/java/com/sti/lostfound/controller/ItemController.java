@@ -33,8 +33,8 @@ import java.util.List;
  * a claim from the form on the same page, and lets the owner cancel a LOST report.
  * It also decides which buttons and contact details each viewer is allowed to see.
  *
- * DITO PUMAPASOK: OOP - the instanceof check only lets a Student object submit a claim
- * (polymorphism through the User parent class). DSA - the item lookup goes through the HashMap
+ * DITO PUMAPASOK: OOP - the claim is submitted as a User (the parent class), and the service checks
+ * who may claim (polymorphism through the User parent class). DSA - the item lookup goes through the HashMap
  * inside ItemService.findById(), and the claim check loops through an ArrayList of claims.
  */
 
