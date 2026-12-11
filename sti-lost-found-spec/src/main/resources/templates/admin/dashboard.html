@@ -15,6 +15,13 @@
                 <p>Review claims, manage items and users, and check the history.</p>
             </div>
 
+            <!-- Quick buttons for the three things admins do most -->
+            <section class="big-buttons three">
+                <a class="big-btn big-btn-primary" th:href="@{/admin/manage(tab='claims')}">Review next claim</a>
+                <a class="big-btn big-btn-yellow" th:href="@{/student/report}">Report an Item</a>
+                <a class="big-btn" th:href="@{/admin/manage(tab='items')}">Manage items</a>
+            </section>
+
             <!-- Summary numbers -->
             <section class="stats">
                 <div class="stat"><span class="stat-label">Pending claims</span><strong th:text="${pendingCount}">0</strong></div>
