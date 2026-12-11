@@ -18,9 +18,10 @@
 
             <!-- Three summary numbers -->
             <section class="stats">
-                <div class="stat"><span class="stat-label">My reports</span><strong th:text="${reportCount}">0</strong></div>
-                <div class="stat"><span class="stat-label">My claims</span><strong th:text="${claimCount}">0</strong></div>
-                <div class="stat"><span class="stat-label">Found items available</span><strong th:text="${availableCount}">0</strong></div>
+                <!-- Each card is a link to the page where that number is shown -->
+                <a class="stat" th:href="@{/student/activity}"><span class="stat-label">My reports</span><strong th:text="${reportCount}">0</strong></a>
+                <a class="stat" th:href="@{/student/activity}"><span class="stat-label">My claims</span><strong th:text="${claimCount}">0</strong></a>
+                <a class="stat" th:href="@{/student/browse(status='FOUND')}"><span class="stat-label">Found items available</span><strong th:text="${availableCount}">0</strong></a>
             </section>
 
             <!-- Big buttons -->
