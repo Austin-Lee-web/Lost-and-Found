@@ -82,11 +82,16 @@
                             <p><strong>Why it is theirs:</strong> <span th:text="${nextClaim.ownershipExplanation}">Explanation</span></p>
                             <p><strong>Proof:</strong> <span th:text="${nextClaim.proofDetails}">Proof</span></p>
                         </div>
-                        <a th:if="${nextClaim.proofPhoto != null}" class="claim-photo"
-                           th:href="@{/claims/{id}/proof(id=${nextClaim.id})}" target="_blank" title="Open the photo in a new tab">
-                            <img th:src="@{/claims/{id}/proof(id=${nextClaim.id})}" alt="Proof photo from the claimant">
-                            <span class="small muted">Proof photo (click to enlarge)</span>
-                        </a>
+                        <div class="claim-photo-wrap" th:if="${nextClaim.proofPhoto != null}">
+                            <!-- Click the photo to enlarge it on this page; click the dark area to close (no JavaScript) -->
+                            <input type="checkbox" class="lightbox-toggle" th:id="'proof-' + ${nextClaim.id}">
+                            <label class="claim-photo" th:for="'proof-' + ${nextClaim.id}" title="Click to enlarge">
+                                <img th:src="@{/claims/{id}/proof(id=${nextClaim.id})}" alt="Proof photo from the claimant">
+                            </label>
+                            <label class="lightbox" th:for="'proof-' + ${nextClaim.id}">
+                                <img th:src="@{/claims/{id}/proof(id=${nextClaim.id})}" alt="Proof photo, enlarged">
+                            </label>
+                        </div>
                         <p class="small muted" th:if="${nextClaim.proofPhoto == null}">No proof photo was uploaded.</p>
                     </div>
                     <div class="form-actions">

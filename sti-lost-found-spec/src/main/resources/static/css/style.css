@@ -121,11 +121,16 @@ a { color: var(--blue); }
 /* History page numbers: 1 2 3 with Previous and Next */
 .pager { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
 .next-claim h2 { margin: 0.3rem 0 0.6rem; }
-/* Claim details: text on the left, proof photo on the right (stacks on small screens) */
-.claim-body { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; }
-.claim-text { flex: 1 1 320px; min-width: 0; }
-.claim-photo { display: inline-flex; flex-direction: column; gap: 0.35rem; text-decoration: none; }
-.claim-photo img { display: block; width: 260px; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #dbe3ef; background: #fff; }
+/* Claim details: explanation on the left, proof photo on the right, in one box */
+.claim-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 1.25rem; align-items: start; }
+.claim-photo { display: block; cursor: zoom-in; }
+.claim-photo img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #dbe3ef; background: #fff; }
+/* Enlarge in place: the hidden checkbox switches the full-size overlay on (pure CSS) */
+.lightbox-toggle { display: none; }
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.85); align-items: center; justify-content: center; padding: 1.5rem; cursor: zoom-out; }
+.lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 10px; }
+.lightbox-toggle:checked ~ .lightbox { display: flex; }
+@media (max-width: 700px) { .claim-body { grid-template-columns: 1fr; } }
 /* Browse cards: one strip shows Lost, Found, Claimed for a lost item with a found report */
 /* Plain text steps with a small dot, so they do not look like buttons. Each step is a status, not an action. */
 .journey { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; width: 100%; margin-bottom: 0.4rem; font-size: 0.82rem; }
