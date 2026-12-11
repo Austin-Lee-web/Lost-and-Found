@@ -74,7 +74,7 @@ public class ClaimServiceImpl implements ClaimService {
      */
     @Override
     @Transactional
-    public Claim submitClaim(Long itemId, Student claimant, String ownershipExplanation, String proofDetails,
+    public Claim submitClaim(Long itemId, User claimant, String ownershipExplanation, String proofDetails,
                              String secretMarkAnswer, String proofPhoto) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("That item could not be found."));
@@ -111,6 +111,7 @@ public class ClaimServiceImpl implements ClaimService {
     public Claim approveClaim(Long claimId, User admin) {
         requireAdmin(admin);
         Claim claim = getClaimOrThrow(claimId);
+        requireNotClaimant(claim, admin);
         Item item = claim.getItem();
         ItemStatus previousItemStatus = item.getStatus();
 
@@ -147,6 +148,7 @@ public class ClaimServiceImpl implements ClaimService {
     public Claim rejectClaim(Long claimId, String reason, User admin) {
         requireAdmin(admin);
         Claim claim = getClaimOrThrow(claimId);
+        requireNotClaimant(claim, admin);
         claim.reject(reason);                     // the reason is required and checked by Claim
         Claim saved = claimRepository.save(claim);
         data.removeClaim(saved);
@@ -162,6 +164,7 @@ public class ClaimServiceImpl implements ClaimService {
     public Claim completeClaim(Long claimId, String pickupCode, User admin) {
         requireAdmin(admin);
         Claim claim = getClaimOrThrow(claimId);
+        requireNotClaimant(claim, admin);
         claim.complete(pickupCode);               // APPROVED -> COMPLETED, and the pickup code must match
         Item item = claim.getItem();
         item.changeStatus(ItemStatus.RETURNED);   // CLAIMED -> RETURNED
@@ -186,7 +189,7 @@ public class ClaimServiceImpl implements ClaimService {
     /** Returns one student's claims, newest first. */
     @Override
     @Transactional(readOnly = true)
-    public List<Claim> claimsOf(Student claimant) {
+    public List<Claim> claimsOf(User claimant) {
         return claimRepository.findByClaimantOrderBySubmittedAtDesc(claimant);
     }
 
@@ -247,6 +250,16 @@ public class ClaimServiceImpl implements ClaimService {
     private Claim getClaimOrThrow(Long claimId) {
         return claimRepository.findById(claimId)
                 .orElseThrow(() -> new IllegalArgumentException("That claim could not be found."));
+    }
+
+    /**
+     * Conflict of interest: an admin who lost an item cannot review their own claim on it.
+     * Another admin must approve, reject, or hand over the item.
+     */
+    private void requireNotClaimant(Claim claim, User admin) {
+        if (claim.getClaimant().getId().equals(admin.getId())) {
+            throw new IllegalStateException("You cannot review your own claim. Another admin must handle it.");
+        }
     }
 
     /** Only administrators can review claims. Throws IllegalStateException for anyone else. */

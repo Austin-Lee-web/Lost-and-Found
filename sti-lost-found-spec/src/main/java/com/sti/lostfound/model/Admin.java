@@ -42,6 +42,7 @@ public class Admin extends User {
     public List<MenuLink> getMenuLinks() {
         return List.of(
                 new MenuLink("Dashboard", "/admin/dashboard"),
+                new MenuLink("Report an Item", "/student/report"),   // admins can report lost or found items too
                 new MenuLink("Manage", "/admin/manage"),
                 new MenuLink("History", "/admin/history"));
     }

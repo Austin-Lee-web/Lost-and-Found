@@ -84,14 +84,13 @@ public class ItemController {
             return "item-details";
         }
         try {
-            if (!(principal.getUser() instanceof Student student)) {   // OOP: only Student objects can claim
-                throw new IllegalStateException("Only students can submit a claim.");
-            }
+            // The service checks who may claim (the lost owner for linked found items, never the finder).
+            User claimant = principal.getUser();
             String proofPhoto = fileStorage.storePrivate(form.getProofPhoto());   // private, null if none sent
-            claimService.submitClaim(id, student, form.getOwnershipExplanation(), form.getProofDetails(),
+            claimService.submitClaim(id, claimant, form.getOwnershipExplanation(), form.getProofDetails(),
                     form.getSecretMarkAnswer(), proofPhoto);
             redirect.addFlashAttribute("successMessage", "Your claim was submitted. An admin will review it.");
-            return "redirect:/student/activity";
+            return claimant.getRole() == Role.ADMIN ? "redirect:/admin/manage?tab=claims" : "redirect:/student/activity";
         } catch (IllegalArgumentException | IllegalStateException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             renderDetails(item, principal.getUser(), model);
@@ -125,8 +124,8 @@ public class ItemController {
         boolean isReporter = item.isReportedBy(viewer);
         boolean hasApproved = false;
         boolean hasActive = false;
-        if (viewer instanceof Student student) {
-            List<Claim> mine = claimService.claimsOf(student);
+        {   // every user, students and admins alike, can have claims (an admin can claim their own lost item)
+            List<Claim> mine = claimService.claimsOf(viewer);
             for (Claim claim : mine) {
                 if (!claim.getItem().getId().equals(item.getId())) {
                     continue;
@@ -150,7 +149,7 @@ public class ItemController {
         model.addAttribute("canClaim", blockedReason == null);
         model.addAttribute("blockedReason", blockedReason);
         model.addAttribute("needsSecretMark", item.hasSecretMark());   // the form asks for the mark only then
-        model.addAttribute("canFindIt", !isAdmin && !isReporter && item.getStatus() == ItemStatus.LOST);
+        model.addAttribute("canFindIt", !isReporter && item.getStatus() == ItemStatus.LOST);   // students and admins can both report a find
         if (!model.containsAttribute("claimForm")) {
             model.addAttribute("claimForm", new ClaimForm());
         }
@@ -180,7 +179,8 @@ public class ItemController {
                     ? "This is a lost report from its owner. Only found items can be claimed."
                     : "This item is no longer available for claiming.";
         }
-        if (isAdmin) {
+        // Admins review claims, except an admin who lost the item may claim their own linked found item.
+        if (isAdmin && !isLostOwner) {
             return "Administrators review claims but do not submit them.";
         }
         if (isReporter) {

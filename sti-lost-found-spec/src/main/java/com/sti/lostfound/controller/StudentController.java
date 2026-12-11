@@ -6,6 +6,7 @@ import com.sti.lostfound.model.Claim;
 import com.sti.lostfound.model.Item;
 import com.sti.lostfound.model.ItemCategory;
 import com.sti.lostfound.model.ItemStatus;
+import com.sti.lostfound.model.Role;
 import com.sti.lostfound.model.Student;
 import com.sti.lostfound.security.CustomUserDetails;
 import com.sti.lostfound.service.ClaimService;
@@ -127,7 +128,8 @@ public class StudentController {
             }
             redirect.addFlashAttribute("successMessage",
                     "Report saved. Your ticket number is " + saved.getTicketNumber() + ".");
-            return "redirect:/student/activity";
+            // Admins can report too, and they do not have the student pages, so send them to their dashboard.
+            return principal.getUser().getRole() == Role.ADMIN ? "redirect:/admin/dashboard" : "redirect:/student/activity";
         } catch (IllegalArgumentException | IllegalStateException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             return "student/report";

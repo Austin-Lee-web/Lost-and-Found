@@ -2,7 +2,6 @@ package com.sti.lostfound.service;
 
 import com.sti.lostfound.model.Claim;
 import com.sti.lostfound.model.Item;
-import com.sti.lostfound.model.Student;
 import com.sti.lostfound.model.User;
 
 import java.util.List;
@@ -23,7 +22,7 @@ public interface ClaimService {
      * A student claims a FOUND item. Rules: one active claim per student per item,
      * and the student cannot claim their own report. Returns the new PENDING claim.
      */
-    Claim submitClaim(Long itemId, Student claimant, String ownershipExplanation, String proofDetails,
+    Claim submitClaim(Long itemId, User claimant, String ownershipExplanation, String proofDetails,
                       String secretMarkAnswer, String proofPhoto);
 
     /**
@@ -47,8 +46,8 @@ public interface ClaimService {
     /** Returns the next claim in the review line (the front of the Queue), or empty if none are waiting. */
     Optional<Claim> nextClaimToReview();
 
-    /** Returns one student's claims, newest first, for the My Activity page. */
-    List<Claim> claimsOf(Student claimant);
+    /** Returns one user's claims, newest first, for the My Activity page. */
+    List<Claim> claimsOf(User claimant);
 
     /** Returns every claim, for the admin Manage page. */
     List<Claim> findAll();

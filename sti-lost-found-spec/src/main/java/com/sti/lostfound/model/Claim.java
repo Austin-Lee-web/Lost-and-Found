@@ -36,9 +36,9 @@ public class Claim {
     @ManyToOne(optional = false)
     private Item item;
 
-    // Only students make claims, so the type is Student (OOP: Inheritance in use).
+    // Students and admins who lost an item can claim it, so the type is User (OOP: Inheritance in use).
     @ManyToOne(optional = false)
-    private Student claimant;
+    private User claimant;
 
     // The student's reason why the item is theirs.
     @Column(nullable = false, length = 500)
@@ -78,7 +78,7 @@ public class Claim {
      * Rules checked here: the item must be FOUND, and nobody can claim their own report.
      * The claim starts as PENDING, which means "waiting for admin review".
      */
-    public Claim(Item item, Student claimant, String ownershipExplanation, String proofDetails) {
+    public Claim(Item item, User claimant, String ownershipExplanation, String proofDetails) {
         if (item == null || claimant == null) {
             throw new IllegalArgumentException("A claim needs an item and a student.");
         }
@@ -108,8 +108,8 @@ public class Claim {
         return item;
     }
 
-    /** Returns the student who made the claim. */
-    public Student getClaimant() {
+    /** Returns the user who made the claim (a student, or an admin who lost the item). */
+    public User getClaimant() {
         return claimant;
     }
 

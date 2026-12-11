@@ -37,6 +37,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/access-denied", "/error", "/css/**", "/uploads/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/student/report").hasAnyRole("STUDENT", "ADMIN")   // admins can report lost or found items too
                         .requestMatchers("/student/**").hasRole("STUDENT")
                         .anyRequest().authenticated())
                 .formLogin(form -> form

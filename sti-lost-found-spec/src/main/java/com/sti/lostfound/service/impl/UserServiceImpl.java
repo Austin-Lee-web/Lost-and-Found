@@ -132,7 +132,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalStateException("You cannot delete your own account.");
         }
         boolean hasReports = itemRepository.existsByReporter(user);
-        boolean hasClaims = user instanceof Student student && claimRepository.existsByClaimant(student);
+        boolean hasClaims = claimRepository.existsByClaimant(user);   // students and admins can both have claims
         if (hasReports || hasClaims) {
             throw new IllegalStateException(
                     "This account has reports or claims, so it cannot be deleted. Deactivate it instead.");
