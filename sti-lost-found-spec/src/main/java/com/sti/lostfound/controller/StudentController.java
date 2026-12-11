@@ -111,6 +111,15 @@ public class StudentController {
     /**
      * Saves a LOST or FOUND report. Bean Validation checks the form first; then the Item
      * rules and the photo rules are checked. Errors are shown on the same form.
+     *
+     * CONNECTION FLOW (Report an Item -> data structures):
+     * 1. The photo is saved to disk by FileStorageService.
+     * 2. ItemService.report() saves the row to the database and adds the item to the
+     *    ArrayList and the HashMap in DataStructureManager.
+     * 3. If the finder came from a LOST item, linkFoundReport() sets matchedLost on the
+     *    new FOUND item and updates it in the data structures.
+     * The "try" catches the rule errors (IllegalArgumentException, IllegalStateException)
+     * so they can be shown on the form instead of crashing the page.
      */
     @PostMapping("/report")
     public String submitReport(@Valid @ModelAttribute("itemForm") ItemForm form, BindingResult binding,
@@ -160,6 +169,7 @@ public class StudentController {
                 .toList();
         // One card per item: for each LOST card, look up its linked found report (if any) so the
         // card can show the whole journey in one strip: Lost, then Found, then Claimed.
+        // HashMap (DSA): lets the card look up "which found item belongs to this lost item" by id.
         Map<Long, Item> foundByLost = new HashMap<>();
         for (Item lost : visible) {
             if (lost.isLostReport()) {

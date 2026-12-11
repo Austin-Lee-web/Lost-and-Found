@@ -87,6 +87,7 @@ public class ClaimServiceImpl implements ClaimService {
         }
         // Secret mark: a wrong answer does not block the claim. It is flagged, and the admin must
         // verify the owner in person (school ID and proof) before approving.
+        // The answer is compared with passwordEncoder.matches(), because only the hash is stored.
         boolean markMismatch = item.hasSecretMark()
                 && (secretMarkAnswer == null || !passwordEncoder.matches(secretMarkAnswer.trim(), item.getSecretMarkHash()));
         Claim claim = new Claim(item, claimant, ownershipExplanation, proofDetails);
@@ -121,7 +122,8 @@ public class ClaimServiceImpl implements ClaimService {
         claim.approve();                          // PENDING -> APPROVED, checked by ClaimStatus
         item.changeStatus(ItemStatus.CLAIMED);    // FOUND -> CLAIMED, checked by ItemStatus
 
-        // Find the rival claims: other PENDING claims on the same item
+        // Find the rival claims: other PENDING claims on the same item.
+        // This is a stream filter over a List (linear search, like ArrayList in DSA).
         List<Claim> rivals = claimRepository.findByItem(item).stream()
                 .filter(other -> !other.getId().equals(claim.getId()))
                 .filter(other -> other.getStatus() == ClaimStatus.PENDING)
@@ -206,6 +208,7 @@ public class ClaimServiceImpl implements ClaimService {
      * Reverses an approval: the claim goes back to PENDING, the item goes back to FOUND,
      * and the rival claims are restored and put back in the queue.
      * Used only by Undo, through the Stack.
+     * Note: enqueueClaim() adds them to the BACK of the queue, so their original order is not kept.
      */
     private void undoApproval(Claim claim, Item item, ItemStatus previousItemStatus, List<Claim> rivals) {
         claim.restoreStatus(ClaimStatus.PENDING);

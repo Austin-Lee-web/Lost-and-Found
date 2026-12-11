@@ -76,7 +76,11 @@ public class AdminController {
         return "admin/dashboard";
     }
 
-    /** Undoes the newest admin action (the top of the Stack). */
+    /**
+     * Undoes the newest admin action (the top of the Stack).
+     * Stack (DSA): the newest action is popped first (LIFO). The pop happens in memory, so it is
+     * not rolled back if a database step fails afterwards. Undo runs the saved lambda for that action.
+     */
     @PostMapping("/undo")
     public String undo(@AuthenticationPrincipal CustomUserDetails principal, RedirectAttributes redirect) {
         String done = actionService.undoLastAction(principal.getUser());
@@ -97,6 +101,7 @@ public class AdminController {
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                           @RequestParam(defaultValue = "1") int page,
                           Model model) {
+        // Pagination: subList(start, end) takes only the lines for this page from the full list.
         var all = activityLog.search(keyword, from, to);          // every matching line, newest first
         int totalPages = Math.max(1, (all.size() + HISTORY_PAGE_SIZE - 1) / HISTORY_PAGE_SIZE);
         int current = Math.min(Math.max(page, 1), totalPages);     // keep the page number in range
