@@ -146,9 +146,9 @@
                 </div>
             </section>
 
-            <p class="small muted" th:if="${isLostReport and !showFinderTable and !#lists.isEmpty(foundReports)}">
-                Found reports so far: <span th:text="${#lists.size(foundReports)}">1</span>.
-                Details are shown to the reporter and admins.
+            <!-- Someone already found it: other students see this instead of the "I Found This Item" button -->
+            <p class="notice" th:if="${isLostReport and !showFinderTable and !#lists.isEmpty(foundReports)}">
+                This item has already been found and reported. Waiting for the owner to claim it.
             </p>
         </main>
     </div>

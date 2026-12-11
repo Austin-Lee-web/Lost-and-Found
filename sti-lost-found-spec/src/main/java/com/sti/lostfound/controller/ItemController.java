@@ -148,7 +148,6 @@ public class ItemController {
         model.addAttribute("canClaim", blockedReason == null);
         model.addAttribute("blockedReason", blockedReason);
         model.addAttribute("needsSecretMark", item.hasSecretMark());   // the form asks for the mark only then
-        model.addAttribute("canFindIt", !isReporter && item.getStatus() == ItemStatus.LOST);   // students and admins can both report a find
         if (!model.containsAttribute("claimForm")) {
             model.addAttribute("claimForm", new ClaimForm());
         }
@@ -166,6 +165,8 @@ public class ItemController {
         model.addAttribute("isLostReport", isLost);
         model.addAttribute("showFinderTable", showFinderTable);
         model.addAttribute("foundReports", foundReports);
+        // "I Found This Item" only while nobody has reported finding it yet; students and admins can both report a find
+        model.addAttribute("canFindIt", !isReporter && item.getStatus() == ItemStatus.LOST && foundReports.isEmpty());
         model.addAttribute("claimsOnFinds", claimsOnFinds);
         model.addAttribute("matchedLost", item.getMatchedLost());
         model.addAttribute("pageTitle", "Item Details");
