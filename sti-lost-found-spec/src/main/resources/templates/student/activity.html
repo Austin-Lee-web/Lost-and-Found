@@ -52,7 +52,7 @@
                             <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(claim.status.name())}"
                                       th:text="${#strings.capitalize(#strings.toLowerCase(claim.status.name()))}">Pending</span></td>
                             <td th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy')}">Date</td>
-                            <td th:text="${claim.decisionNote != null ? claim.decisionNote : '-'}">-</td>
+                            <td class="note-cell" th:text="${claim.decisionNote != null ? claim.decisionNote : '-'}">-</td>
                             <td>
                                 <span th:if="${claim.status.name() == 'APPROVED' and claim.hasPickupCode()}"
                                       class="code" th:text="${claim.pickupCode}">000000</span>

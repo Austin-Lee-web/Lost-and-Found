@@ -105,7 +105,7 @@
                             <button type="submit" class="btn btn-primary">Approve</button>
                         </form>
                         <form th:action="@{/admin/claims/{id}/reject(id=${nextClaim.id})}" method="post" class="inline">
-                            <input type="text" name="reason" required maxlength="300" placeholder="Reason for rejecting">
+                            <textarea name="reason" required maxlength="300" rows="3" placeholder="Reason for rejecting (up to 300 characters)"></textarea>
                             <button type="submit" class="btn btn-danger">Reject</button>
                         </form>
                     </div>
